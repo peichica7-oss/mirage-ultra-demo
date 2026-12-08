@@ -1,0 +1,353 @@
+/**
+ * SiriusUI Theme FAMILY — "Mirage Ultra" (hybrid: flat data, soft depth on controls)
+ *
+ * Made for the Mirage 2.0 accounting screens (8 December 2026). It merges two earlier
+ * looks of the same screens:
+ *
+ *   FLAT look        -> kept for everything that carries DATA: white table surfaces, dark
+ *                       text, clear row lines, a solid primary button, tinted debit and
+ *                       credit columns, flat status labels.
+ *   NEUMORPHIC look  -> kept only as a SIGNAL: raised = you can click it,
+ *                       pressed-in = a field or the current selection.
+ *
+ * THE RULE: depth is used only where it means something. A grid row never gets relief.
+ *
+ * "Ultra" additions on top of the hybrid:
+ *   - floating layers (dialog, command palette, menus, side panel) are translucent with a
+ *     backdrop blur, so the work underneath stays visible;
+ *   - a real focus ring on every control (a glow alone is lost on a dense grid);
+ *   - a density switch: <html data-sui-density="compact"> tightens table rows;
+ *   - helper classes for accounting: .sui-mu-debit / .sui-mu-credit (column tints) and
+ *     .sui-mu-ai (a label for a result the system proposed).
+ *
+ * The relief values (dual outer pair for raised, dual inset pair for pressed) follow the
+ * same technique the "tactile" and "neumorphism" families document; no rule is copied from
+ * a third-party kit. Colours were chosen darker than a typical soft-UI palette; contrast
+ * ratios were NOT measured — measure them before production use.
+ *
+ * Load order: after tokens.css / base.css / components.css, before bootstrap-bridge.css.
+ */
+
+/* ------------------------------------------------------------------ */
+/*  Mirage Ultra — Light                                               */
+/* ------------------------------------------------------------------ */
+[data-sui-theme="mirage-ultra"] {
+    --sui-mu-light:       rgba(255, 255, 255, 0.95);
+    --sui-mu-dark:        rgba(31, 37, 64, 0.17);
+    --sui-mu-glass:       rgba(255, 255, 255, 0.82);
+    --sui-mu-blur:        18px;
+    --sui-mu-row-pad:     0.6rem 0.75rem;
+    --sui-mu-debit-bg:    #f1f5ff;
+    --sui-mu-debit-fg:    #2d4cc8;
+    --sui-mu-credit-bg:   #fff6ec;
+    --sui-mu-credit-fg:   #a65500;
+
+    --sui-bg:             #e9ecf2;
+    --sui-bg-subtle:      #f1f3f7;
+    --sui-bg-muted:       #e1e5ec;
+    --sui-bg-emphasis:    #d5dae3;
+    --sui-card-bg:        #ffffff;
+    --sui-input-bg:       #f7f8fb;
+    --sui-surface:        #ffffff;
+    --sui-surface-alt:    #f6f8fb;
+    --sui-sidebar-bg:     #f4f6f9;
+
+    --sui-fg:             #1c2330;
+    --sui-fg-muted:       #5a6478;
+    --sui-text-muted:     #5a6478;
+
+    --sui-primary:        #2d4cc8;
+    --sui-primary-rgb:    45, 76, 200;
+    --sui-primary-hover:  #2742ad;
+    --sui-primary-active: #203892;
+    --sui-primary-light:  #e7ecfc;
+    --sui-primary-subtle: #eef2ff;
+    --sui-primary-dark:   #1a2e7a;
+    --sui-secondary:      #5a6478;
+    --sui-secondary-rgb:  90, 100, 120;
+    --sui-accent:         #2d4cc8;
+    --sui-accent-rgb:     45, 76, 200;
+
+    --sui-border:         #c3cad6;
+    --sui-border-hover:   #aab3c3;
+    --sui-card-border:    #dde2ea;
+    --sui-input-border:   #7d879b;
+    --sui-table-border:   #e6e9ef;
+
+    --sui-radius-sm:      6px;
+    --sui-radius-md:      9px;
+    --sui-radius:         9px;
+    --sui-radius-lg:      12px;
+    --sui-radius-xl:      16px;
+    --sui-btn-radius:     9px;
+    --sui-input-radius:   8px;
+    --sui-card-radius:    12px;
+    --sui-modal-radius:   14px;
+
+    --sui-shadow-sm:      2px 2px 5px var(--sui-mu-dark), -2px -2px 5px var(--sui-mu-light);
+    --sui-shadow-md:      6px 6px 14px var(--sui-mu-dark), -6px -6px 14px var(--sui-mu-light);
+    --sui-shadow-lg:      14px 14px 34px rgba(31, 37, 64, 0.28), -6px -6px 14px rgba(255, 255, 255, 0.6);
+    --sui-shadow-xl:      var(--sui-shadow-lg);
+    --sui-shadow-inner:   inset 1px 2px 4px var(--sui-mu-dark), inset -1px -1px 3px var(--sui-mu-light);
+    --sui-card-shadow:    var(--sui-shadow-md);
+
+    --sui-ring:           rgba(45, 76, 200, 0.45);
+    --sui-ring-offset:    2px;
+    --sui-btn-font-weight: 600;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Mirage Ultra — Dark                                                */
+/*  On a dark surface the highlight is a thin film, not white paint.   */
+/* ------------------------------------------------------------------ */
+[data-sui-theme="mirage-ultra"][data-sui-mode="dark"] {
+    --sui-mu-light:       rgba(255, 255, 255, 0.05);
+    --sui-mu-dark:        rgba(0, 0, 0, 0.55);
+    --sui-mu-glass:       rgba(28, 33, 45, 0.80);
+    --sui-mu-debit-bg:    #1b2440;
+    --sui-mu-debit-fg:    #9db2ff;
+    --sui-mu-credit-bg:   #33261a;
+    --sui-mu-credit-fg:   #f0b072;
+
+    --sui-bg:             #151923;
+    --sui-bg-subtle:      #1a1f2a;
+    --sui-bg-muted:       #202633;
+    --sui-bg-emphasis:    #2a3142;
+    --sui-card-bg:        #1c212d;
+    --sui-input-bg:       #121620;
+    --sui-surface:        #1c212d;
+    --sui-surface-alt:    #212735;
+    --sui-sidebar-bg:     #181c26;
+
+    --sui-fg:             #e7ebf3;
+    --sui-fg-muted:       #9aa4b8;
+    --sui-text-muted:     #9aa4b8;
+
+    --sui-primary:        #7d9bff;
+    --sui-primary-rgb:    125, 155, 255;
+    --sui-primary-hover:  #93abff;
+    --sui-primary-active: #6a89f0;
+    --sui-primary-light:  #263257;
+    --sui-primary-subtle: #20294a;
+    --sui-accent:         #7d9bff;
+
+    --sui-border:         #343c4d;
+    --sui-border-hover:   #465066;
+    --sui-card-border:    #2a3142;
+    --sui-input-border:   #6b7690;
+    --sui-table-border:   #2a3142;
+
+    --sui-shadow-lg:      14px 14px 34px rgba(0, 0, 0, 0.6), -4px -4px 12px rgba(255, 255, 255, 0.03);
+    --sui-ring:           rgba(125, 155, 255, 0.55);
+}
+
+/* ------------------------------------------------------------------ */
+/*  Raised = clickable                                                 */
+/* ------------------------------------------------------------------ */
+[data-sui-theme="mirage-ultra"] .btn:not(.btn-link):not(.btn-close),
+[data-sui-theme="mirage-ultra"] .sui-btn:not(.sui-btn-link):not(.sui-btn-ghost) {
+    border: 1px solid var(--sui-border);
+    border-radius: var(--sui-btn-radius);
+    box-shadow: var(--sui-shadow-sm);
+    font-weight: var(--sui-btn-font-weight);
+}
+[data-sui-theme="mirage-ultra"] .btn-light,
+[data-sui-theme="mirage-ultra"] .btn-outline-secondary {
+    background: var(--sui-bg-subtle);
+    color: var(--sui-fg);
+}
+[data-sui-theme="mirage-ultra"] .btn-outline-secondary:hover,
+[data-sui-theme="mirage-ultra"] .btn-light:hover {
+    background: var(--sui-card-bg);
+    color: var(--sui-fg);
+    border-color: var(--sui-border-hover);
+}
+/* The main action stays SOLID: it must be the first thing the eye finds. */
+[data-sui-theme="mirage-ultra"] .btn-primary {
+    background: var(--sui-primary);
+    border-color: var(--sui-primary);
+    color: #fff;
+    box-shadow: 3px 3px 8px rgba(var(--sui-primary-rgb), 0.35), -2px -2px 5px var(--sui-mu-light);
+}
+[data-sui-theme="mirage-ultra"] .btn-primary:hover {
+    background: var(--sui-primary-hover);
+    border-color: var(--sui-primary-hover);
+}
+[data-sui-theme="mirage-ultra"][data-sui-mode="dark"] .btn-primary { color: #0f1424; }
+
+/* ------------------------------------------------------------------ */
+/*  Pressed-in = a field or the current selection                      */
+/* ------------------------------------------------------------------ */
+[data-sui-theme="mirage-ultra"] .btn:not(.btn-primary):not(.btn-link):active,
+[data-sui-theme="mirage-ultra"] .btn:not(.btn-primary).active,
+[data-sui-theme="mirage-ultra"] .btn[aria-pressed="true"],
+[data-sui-theme="mirage-ultra"] .nav-pills .nav-link.active {
+    background: var(--sui-bg);
+    color: var(--sui-primary);
+    border-color: var(--sui-primary);
+    box-shadow: var(--sui-shadow-inner);
+}
+[data-sui-theme="mirage-ultra"] .nav-pills .nav-link {
+    border: 1px solid var(--sui-border);
+    border-radius: 999px;
+    background: var(--sui-bg-subtle);
+    color: var(--sui-fg);
+    box-shadow: var(--sui-shadow-sm);
+    font-weight: 500;
+}
+[data-sui-theme="mirage-ultra"] .nav-pills .nav-link.active { font-weight: 700; }
+
+[data-sui-theme="mirage-ultra"] .form-control,
+[data-sui-theme="mirage-ultra"] .form-select,
+[data-sui-theme="mirage-ultra"] .sui-input,
+[data-sui-theme="mirage-ultra"] .sui-select,
+[data-sui-theme="mirage-ultra"] .sui-textarea {
+    background-color: var(--sui-input-bg);
+    color: var(--sui-fg);
+    border: 1px solid var(--sui-input-border);
+    border-radius: var(--sui-input-radius);
+    box-shadow: var(--sui-shadow-inner);
+}
+[data-sui-theme="mirage-ultra"] .sui-segmented {
+    background: var(--sui-bg);
+    border: 1px solid var(--sui-border);
+    box-shadow: var(--sui-shadow-inner);
+}
+[data-sui-theme="mirage-ultra"] .sui-segmented-thumb {
+    background: var(--sui-card-bg);
+    box-shadow: var(--sui-shadow-sm);
+}
+
+/* ------------------------------------------------------------------ */
+/*  Cards float; the data inside them stays flat                       */
+/* ------------------------------------------------------------------ */
+[data-sui-theme="mirage-ultra"] .card,
+[data-sui-theme="mirage-ultra"] .sui-card,
+[data-sui-theme="mirage-ultra"] .sui-panel,
+[data-sui-theme="mirage-ultra"] .sui-stat,
+[data-sui-theme="mirage-ultra"] .sui-tile {
+    background: var(--sui-card-bg);
+    border: 1px solid var(--sui-card-border);
+    border-radius: var(--sui-card-radius);
+    box-shadow: var(--sui-card-shadow);
+}
+[data-sui-theme="mirage-ultra"] .table,
+[data-sui-theme="mirage-ultra"] .sui-table {
+    --bs-table-bg: transparent;
+    color: var(--sui-fg);
+    margin-bottom: 0;
+}
+[data-sui-theme="mirage-ultra"] .table th,
+[data-sui-theme="mirage-ultra"] .table td,
+[data-sui-theme="mirage-ultra"] .sui-list-item {
+    box-shadow: none;
+    border-color: var(--sui-table-border);
+    padding: var(--sui-mu-row-pad);
+    vertical-align: middle;
+}
+[data-sui-theme="mirage-ultra"] .table thead th {
+    background: var(--sui-surface-alt);
+    color: var(--sui-fg-muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: none;
+    letter-spacing: 0;
+    white-space: nowrap;
+}
+[data-sui-theme="mirage-ultra"] .table tbody tr:hover > * { background: var(--sui-primary-subtle); }
+[data-sui-theme="mirage-ultra"][data-sui-density="compact"] { --sui-mu-row-pad: 0.3rem 0.6rem; }
+[data-sui-theme="mirage-ultra"][data-sui-density="compact"] .table { font-size: 0.86rem; }
+
+/* Accounting helpers: debit is always the left, blue side; credit the right, orange side. */
+[data-sui-theme="mirage-ultra"] .sui-mu-debit,
+[data-sui-theme="mirage-ultra"] .table tbody tr:hover > .sui-mu-debit { background: var(--sui-mu-debit-bg); }
+[data-sui-theme="mirage-ultra"] .sui-mu-credit,
+[data-sui-theme="mirage-ultra"] .table tbody tr:hover > .sui-mu-credit { background: var(--sui-mu-credit-bg); }
+[data-sui-theme="mirage-ultra"] th.sui-mu-debit,
+[data-sui-theme="mirage-ultra"] .sui-mu-debit-title { color: var(--sui-mu-debit-fg) !important; font-weight: 700; }
+[data-sui-theme="mirage-ultra"] th.sui-mu-credit,
+[data-sui-theme="mirage-ultra"] .sui-mu-credit-title { color: var(--sui-mu-credit-fg) !important; font-weight: 700; }
+[data-sui-theme="mirage-ultra"] .sui-mu-ai {
+    display: inline-flex; align-items: center; gap: 0.3rem;
+    padding: 0.15rem 0.55rem; border-radius: 999px;
+    background: var(--sui-primary-subtle); color: var(--sui-primary);
+    border: 1px solid rgba(var(--sui-primary-rgb), 0.35);
+    font-size: 0.78rem; font-weight: 600; cursor: pointer; white-space: nowrap;
+}
+[data-sui-theme="mirage-ultra"] .badge,
+[data-sui-theme="mirage-ultra"] .sui-badge { border-radius: 6px; font-weight: 600; box-shadow: none; }
+
+/* ------------------------------------------------------------------ */
+/*  Floating layers: translucent, blurred, one strong shadow           */
+/* ------------------------------------------------------------------ */
+[data-sui-theme="mirage-ultra"] .modal-content,
+[data-sui-theme="mirage-ultra"] .offcanvas,
+[data-sui-theme="mirage-ultra"] .dropdown-menu,
+[data-sui-theme="mirage-ultra"] .sui-command,
+[data-sui-theme="mirage-ultra"] .sui-command-dialog,
+[data-sui-theme="mirage-ultra"] .sui-popover,
+[data-sui-theme="mirage-ultra"] .toast,
+[data-sui-theme="mirage-ultra"] .sui-toast {
+    background: var(--sui-mu-glass);
+    color: var(--sui-fg);
+    -webkit-backdrop-filter: blur(var(--sui-mu-blur)) saturate(1.3);
+    backdrop-filter: blur(var(--sui-mu-blur)) saturate(1.3);
+    border: 1px solid var(--sui-card-border);
+    box-shadow: var(--sui-shadow-lg);
+}
+[data-sui-theme="mirage-ultra"] .modal-content { border-radius: var(--sui-modal-radius); }
+[data-sui-theme="mirage-ultra"] .modal-header,
+[data-sui-theme="mirage-ultra"] .modal-footer,
+[data-sui-theme="mirage-ultra"] .offcanvas-header { border-color: var(--sui-table-border); }
+[data-sui-theme="mirage-ultra"] .modal-backdrop,
+[data-sui-theme="mirage-ultra"] .sui-command-overlay { background: rgba(31, 37, 64, 0.45); }
+[data-sui-theme="mirage-ultra"] .modal-backdrop.show { opacity: 1; }
+[data-sui-theme="mirage-ultra"] .sui-command-input input { color: var(--sui-fg); }
+
+/* Navigation: the current item is solid, so "where am I" never depends on a shadow. */
+/* The sidebar and side panels carry text over text when they slide in, so they stay almost opaque. */
+[data-sui-theme="mirage-ultra"] .sui-sidebar { background: var(--sui-card-bg); }
+[data-sui-theme="mirage-ultra"] .offcanvas { background: color-mix(in srgb, var(--sui-card-bg) 95%, transparent); }
+
+/* Command palette (SiriusUI.Command renders .sui-command-dialog / -header / -body). */
+[data-sui-theme="mirage-ultra"] .sui-command-overlay { -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
+[data-sui-theme="mirage-ultra"] .sui-command-dialog { width: min(620px, calc(100vw - 2rem)); border-radius: var(--sui-modal-radius); overflow: hidden; }
+[data-sui-theme="mirage-ultra"] .sui-command-header { display: flex; align-items: center; gap: 0.6rem; padding: 0.7rem 1rem; border-bottom: 1px solid var(--sui-table-border); }
+[data-sui-theme="mirage-ultra"] .sui-command-search-icon { color: var(--sui-fg-muted); }
+[data-sui-theme="mirage-ultra"] input.sui-command-input { flex: 1; min-width: 0; padding: 0.2rem 0; border: 0; outline: 0; box-shadow: none; background: transparent; color: var(--sui-fg); font-size: 1.05rem; }
+[data-sui-theme="mirage-ultra"] .sui-command-esc { background: var(--sui-bg-muted); color: var(--sui-fg-muted); border: 1px solid var(--sui-border); font-size: 0.68rem; }
+[data-sui-theme="mirage-ultra"] .sui-command-list { list-style: none; margin: 0; padding: 0.4rem; max-height: 420px; overflow-y: auto; }
+[data-sui-theme="mirage-ultra"] .sui-command-group { padding: 0.5rem 0.6rem 0.2rem; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--sui-fg-muted); }
+[data-sui-theme="mirage-ultra"] .sui-command-item { display: flex; align-items: center; justify-content: space-between; padding: 0.45rem 0.6rem; border-radius: var(--sui-radius-sm); cursor: pointer; }
+[data-sui-theme="mirage-ultra"] .sui-command-item:hover { background: var(--sui-primary-subtle); }
+[data-sui-theme="mirage-ultra"] .sui-command-item-active { background: var(--sui-primary); color: var(--sui-primary-fg, #fff); }
+[data-sui-theme="mirage-ultra"] .sui-command-item-active .sui-command-desc { color: inherit !important; opacity: 0.85; }
+[data-sui-theme="mirage-ultra"] .sui-command-desc { font-size: 0.78rem; }
+[data-sui-theme="mirage-ultra"] .sui-sidebar-item.sui-active {
+    background: var(--sui-primary);
+    color: #fff;
+}
+[data-sui-theme="mirage-ultra"][data-sui-mode="dark"] .sui-sidebar-item.sui-active { color: #0f1424; }
+[data-sui-theme="mirage-ultra"] .sui-sidebar-item:hover:not(.sui-active) {
+    background: var(--sui-card-bg);
+    box-shadow: var(--sui-shadow-sm);
+    color: var(--sui-fg);
+}
+
+/* ------------------------------------------------------------------ */
+/*  Focus: always a ring                                               */
+/* ------------------------------------------------------------------ */
+[data-sui-theme="mirage-ultra"] .btn:focus-visible,
+[data-sui-theme="mirage-ultra"] .form-control:focus,
+[data-sui-theme="mirage-ultra"] .form-select:focus,
+[data-sui-theme="mirage-ultra"] .nav-link:focus-visible,
+[data-sui-theme="mirage-ultra"] .sui-sidebar-item:focus-visible,
+[data-sui-theme="mirage-ultra"] .sui-mu-ai:focus-visible {
+    outline: none;
+    border-color: var(--sui-primary);
+    box-shadow: 0 0 0 3px var(--sui-ring);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-sui-theme="mirage-ultra"] * { transition: none !important; animation: none !important; }
+}

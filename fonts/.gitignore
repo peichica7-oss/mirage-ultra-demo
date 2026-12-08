@@ -1,0 +1,8 @@
+# Heavy CJK ideograph subsets (~5.5-6 MB each) are BUILD-ON-DEMAND, not committed.
+# Regenerate with:  python tools/fontgen/build_webfonts.py   (add --full-cjk for a lazy split)
+# The committed subsets (latin/arabic/hebrew/cjk-core) cover Latin/Cyrillic/Greek/Arabic/
+# Hebrew + Japanese kana + Korean hangul + punctuation; hanzi/kanji fall back to system CJK
+# (tokens.css --sui-font-cjk) until the han woff2 is generated + deployed.
+notosanscjk-han-*.woff2
+*.otf
+*.ttf

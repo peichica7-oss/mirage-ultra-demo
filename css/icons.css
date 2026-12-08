@@ -1,0 +1,35 @@
+/* SiriusUI icon fonts — subset WOFF2 icon SETS (mirrors GroundUp.UI #58; see fonts/ICONS-NOTICE.md).
+   Self-hosted, no CDN. The active SET is chosen at runtime by src/components/icon.js
+   (Sirius.iconSet(...)) which flips the [data-sui-iconset] attribute on <html>; the font sets
+   render a mapped PUA glyph, the "gup" set renders inline SVG (handled in JS). */
+
+@font-face { font-family:"SUIIconFA"; font-style:normal; font-weight:900; font-display:block;
+  src:url("../fonts/sui-icons-fa.woff2") format("woff2"); }
+@font-face { font-family:"SUIIconMaterial"; font-style:normal; font-weight:400; font-display:block;
+  src:url("../fonts/sui-icons-material.woff2") format("woff2"); }
+
+/* Base icon box — inline, 1em, currentColor. Works for both the SVG (gup) and font sets. */
+.sui-icon{
+  display:inline-flex; align-items:center; justify-content:center;
+  width:1em; height:1em; line-height:1; vertical-align:-0.125em;
+  font-style:normal; font-weight:inherit; speak:none; -webkit-font-smoothing:antialiased;
+  text-rendering:auto; overflow:hidden; flex:0 0 auto;
+}
+.sui-icon > svg{ width:100%; height:100%; display:block; fill:none; stroke:currentColor; }
+
+/* Font-glyph icons: the PUA char is the element's text; icon.js sets font-family inline
+   per active set. These rules are a CSS-only fallback if JS hasn't painted yet. */
+.sui-icon.sui-icon--font{ font-family:"SUIIconFA"; font-weight:900; }
+:root[data-sui-iconset="FontAwesome"] .sui-icon.sui-icon--font{ font-family:"SUIIconFA"; font-weight:900; }
+:root[data-sui-iconset="Material"]    .sui-icon.sui-icon--font{ font-family:"SUIIconMaterial"; font-weight:400; }
+
+/* size helpers */
+.sui-icon-sm{ font-size:0.875em; }
+.sui-icon-lg{ font-size:1.25em; }
+.sui-icon-xl{ font-size:1.5em; }
+
+/* icon inside menu/dropdown/list items — spacing before the label */
+.sui-menu-item > .sui-icon,
+.sui-dropdown-item > .sui-icon,
+.dropdown-item > .sui-icon,
+.sui-item-icon{ margin-inline-end:0.5em; }

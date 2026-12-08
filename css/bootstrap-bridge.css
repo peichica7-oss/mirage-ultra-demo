@@ -1,0 +1,470 @@
+/**
+ * SiriusUI — мост между дизайн-токените и Bootstrap
+ * SiriusUI — design-token bridge to Bootstrap
+ *
+ * ЗАЩО СЪЩЕСТВУВА / WHY THIS FILE EXISTS
+ * --------------------------------------
+ * Контролите на SiriusUI са построени ВЪРХУ Bootstrap: един бутон носи
+ * `class="btn btn-primary sui-btn"`. Смяната на темата пренаписва `--sui-*`,
+ * но Bootstrap чете СВОИТЕ `--bs-*`, а `.btn-primary` на Bootstrap зашива
+ * `--bs-btn-bg:#0d6efd` като ТВЪРДА стойност, не като `var(--bs-primary)`.
+ *
+ * Двете множества никога не са били свързани. Измерено с проба, която натиска
+ * менюто за тема като потребител и чете ИЗЧИСЛЕНИЯ стил на истински контрол:
+ *
+ *     тема            | --sui-primary | бутон background
+ *     ----------------+---------------+------------------
+ *     mica            | #2d7ff9       | rgb(13,110,253)
+ *     tonal           | #0e7c66       | rgb(13,110,253)
+ *     flatline        | #4c5bd4       | rgb(13,110,253)
+ *     vibrancy        | #157efb       | rgb(13,110,253)
+ *     corporate-blue  | #3b82f6       | rgb(13,110,253)
+ *     rose-elegant    | #e11d48       | rgb(13,110,253)
+ *
+ * Токенът се мени шест пъти от шест; контролът — нула пъти от шест.
+ * `rgb(13,110,253)` е `#0d6efd`, тоест фабричното синьо на Bootstrap.
+ *
+ * Предишният уред (`demo-full/test/verify-families.js`) отчиташе зелено, защото
+ * четеше токена от `:root` и синтетично пробно `<div>`. Мереше механизма на
+ * ГРЕШНОТО МЯСТО: потребителят не гледа `:root`, а бутона.
+ *
+ * КАК РАБОТИ / HOW IT WORKS
+ * -------------------------
+ * Пренасочва `--bs-*` към `--sui-*`. Понеже CSS решава непряката препратка при
+ * УПОТРЕБА, а не при дефиниране, смяната на `data-sui-theme` върху `<html>`
+ * протича до всеки Bootstrap контрол без нито един ред JavaScript.
+ *
+ * РЕД НА ЗАРЕЖДАНЕ / LOAD ORDER — задължителен:
+ *     bootstrap.min.css  ->  tokens.css  ->  base.css  ->  components.css
+ *     ->  themes/*.css  ->  bootstrap-bridge.css        <-- ТОЗИ ФАЙЛ, ПОСЛЕДЕН
+ *
+ * Правилата за компоненти (`.btn-primary`, `.card`, ...) имат същата тежест като
+ * тези на Bootstrap, затова решава редът: при зареждане преди Bootstrap мостът
+ * не прави нищо и това няма да се види по никакъв друг признак.
+ */
+
+/* ══════════════════════════════════════════════════════════════════════════
+   1. Глобални променливи на Bootstrap
+   ══════════════════════════════════════════════════════════════════════════ */
+
+:root {
+    /* палитра */
+    --bs-primary:            var(--sui-primary);
+    --bs-primary-rgb:        var(--sui-primary-rgb);
+    --bs-secondary:          var(--sui-secondary);
+    --bs-success:            var(--sui-success);
+    --bs-danger:             var(--sui-danger);
+    --bs-warning:            var(--sui-warning);
+    --bs-info:               var(--sui-info);
+
+    --bs-primary-text-emphasis: var(--sui-primary-dark);
+    --bs-primary-bg-subtle:     var(--sui-primary-light);
+    --bs-primary-border-subtle: var(--sui-primary-light);
+    --bs-success-bg-subtle:     var(--sui-success-light);
+    --bs-danger-bg-subtle:      var(--sui-danger-light);
+    --bs-warning-bg-subtle:     var(--sui-warning-light);
+    --bs-info-bg-subtle:        var(--sui-info-light);
+
+    /* тяло и повърхности */
+    --bs-body-bg:            var(--sui-bg);
+    --bs-body-color:         var(--sui-fg);
+    --bs-secondary-color:    var(--sui-fg-muted);
+    --bs-tertiary-color:     var(--sui-fg-subtle);
+    --bs-secondary-bg:       var(--sui-bg-subtle);
+    --bs-tertiary-bg:        var(--sui-bg-muted);
+    --bs-emphasis-color:     var(--sui-fg);
+
+    /* линии */
+    --bs-border-color:       var(--sui-border);
+    --bs-border-color-translucent: var(--sui-border);
+
+    /* радиуси */
+    --bs-border-radius:      var(--sui-radius-md);
+    --bs-border-radius-sm:   var(--sui-radius-sm);
+    --bs-border-radius-lg:   var(--sui-radius-lg);
+    --bs-border-radius-xl:   var(--sui-radius-xl);
+    --bs-border-radius-2xl:  var(--sui-radius-2xl);
+    --bs-border-radius-pill: var(--sui-radius-full);
+
+    /* връзки */
+    --bs-link-color:         var(--sui-primary);
+    --bs-link-color-rgb:     var(--sui-primary-rgb);
+    --bs-link-hover-color:   var(--sui-primary-hover);
+
+    /* типографика */
+    --bs-body-font-family:   var(--sui-font-sans);
+    --bs-body-font-size:     var(--sui-text-base);
+    --bs-body-line-height:   var(--sui-leading-normal);
+    --bs-font-monospace:     var(--sui-font-mono);
+
+    /* фокус */
+    --bs-focus-ring-color:   var(--sui-ring);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   2. Бутони
+
+   `.btn-primary` на Bootstrap зашива твърдите си шестнайсетични стойности в
+   `--bs-btn-*`. Пренаписваме ги поименно — това е единственият начин, по който
+   плътният бутон изобщо може да смени цвета си с темата.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+.btn {
+    --bs-btn-border-radius: var(--sui-btn-radius);
+    --bs-btn-font-weight:   var(--sui-btn-font-weight);
+    --bs-btn-padding-x:     var(--sui-btn-padding-x);
+    --bs-btn-padding-y:     var(--sui-btn-padding-y);
+    --bs-btn-font-size:     var(--sui-btn-font-size);
+    --bs-btn-focus-shadow-rgb: var(--sui-primary-rgb);
+}
+
+.btn-primary {
+    --bs-btn-bg:                 var(--sui-primary);
+    --bs-btn-border-color:       var(--sui-primary);
+    --bs-btn-color:              var(--sui-fg-on-primary);
+    --bs-btn-hover-bg:           var(--sui-primary-hover);
+    --bs-btn-hover-border-color: var(--sui-primary-hover);
+    --bs-btn-hover-color:        var(--sui-fg-on-primary);
+    --bs-btn-active-bg:          var(--sui-primary-active);
+    --bs-btn-active-border-color: var(--sui-primary-active);
+    --bs-btn-active-color:       var(--sui-fg-on-primary);
+    --bs-btn-disabled-bg:        var(--sui-primary);
+    --bs-btn-disabled-border-color: var(--sui-primary);
+    --bs-btn-disabled-color:     var(--sui-fg-on-primary);
+}
+
+.btn-secondary {
+    --bs-btn-bg:                 var(--sui-secondary);
+    --bs-btn-border-color:       var(--sui-secondary);
+    --bs-btn-hover-bg:           var(--sui-secondary-hover);
+    --bs-btn-hover-border-color: var(--sui-secondary-hover);
+    --bs-btn-active-bg:          var(--sui-secondary-active);
+    --bs-btn-active-border-color: var(--sui-secondary-active);
+    --bs-btn-disabled-bg:        var(--sui-secondary);
+    --bs-btn-disabled-border-color: var(--sui-secondary);
+}
+
+.btn-success {
+    --bs-btn-bg:                 var(--sui-success);
+    --bs-btn-border-color:       var(--sui-success);
+    --bs-btn-hover-bg:           var(--sui-success-hover);
+    --bs-btn-hover-border-color: var(--sui-success-hover);
+    --bs-btn-active-bg:          var(--sui-success-dark);
+    --bs-btn-active-border-color: var(--sui-success-dark);
+    --bs-btn-disabled-bg:        var(--sui-success);
+    --bs-btn-disabled-border-color: var(--sui-success);
+}
+
+.btn-danger {
+    --bs-btn-bg:                 var(--sui-danger);
+    --bs-btn-border-color:       var(--sui-danger);
+    --bs-btn-color:              var(--sui-fg-on-danger);
+    --bs-btn-hover-bg:           var(--sui-danger-hover);
+    --bs-btn-hover-border-color: var(--sui-danger-hover);
+    --bs-btn-hover-color:        var(--sui-fg-on-danger);
+    --bs-btn-active-bg:          var(--sui-danger-dark);
+    --bs-btn-active-border-color: var(--sui-danger-dark);
+    --bs-btn-disabled-bg:        var(--sui-danger);
+    --bs-btn-disabled-border-color: var(--sui-danger);
+}
+
+.btn-warning {
+    --bs-btn-bg:                 var(--sui-warning);
+    --bs-btn-border-color:       var(--sui-warning);
+    --bs-btn-hover-bg:           var(--sui-warning-hover);
+    --bs-btn-hover-border-color: var(--sui-warning-hover);
+    --bs-btn-active-bg:          var(--sui-warning-dark);
+    --bs-btn-active-border-color: var(--sui-warning-dark);
+    --bs-btn-disabled-bg:        var(--sui-warning);
+    --bs-btn-disabled-border-color: var(--sui-warning);
+}
+
+.btn-info {
+    --bs-btn-bg:                 var(--sui-info);
+    --bs-btn-border-color:       var(--sui-info);
+    --bs-btn-hover-bg:           var(--sui-info-hover);
+    --bs-btn-hover-border-color: var(--sui-info-hover);
+    --bs-btn-active-bg:          var(--sui-info-dark);
+    --bs-btn-active-border-color: var(--sui-info-dark);
+    --bs-btn-disabled-bg:        var(--sui-info);
+    --bs-btn-disabled-border-color: var(--sui-info);
+}
+
+.btn-light {
+    --bs-btn-bg:           var(--sui-bg-subtle);
+    --bs-btn-border-color: var(--sui-border);
+    --bs-btn-color:        var(--sui-fg);
+    --bs-btn-hover-bg:     var(--sui-bg-muted);
+    --bs-btn-hover-border-color: var(--sui-border-hover);
+    --bs-btn-hover-color:  var(--sui-fg);
+}
+
+.btn-dark {
+    --bs-btn-bg:           var(--sui-fg);
+    --bs-btn-border-color: var(--sui-fg);
+    --bs-btn-color:        var(--sui-bg);
+    --bs-btn-hover-bg:     var(--sui-fg-muted);
+    --bs-btn-hover-border-color: var(--sui-fg-muted);
+    --bs-btn-hover-color:  var(--sui-bg);
+}
+
+/* очертани варианти */
+.btn-outline-primary {
+    --bs-btn-color:        var(--sui-primary);
+    --bs-btn-border-color: var(--sui-primary);
+    --bs-btn-hover-bg:     var(--sui-primary);
+    --bs-btn-hover-border-color: var(--sui-primary);
+    --bs-btn-hover-color:  var(--sui-fg-on-primary);
+    --bs-btn-active-bg:    var(--sui-primary-active);
+    --bs-btn-active-border-color: var(--sui-primary-active);
+    --bs-btn-active-color: var(--sui-fg-on-primary);
+    --bs-btn-disabled-color: var(--sui-primary);
+    --bs-btn-disabled-border-color: var(--sui-primary);
+}
+
+.btn-outline-secondary {
+    --bs-btn-color:        var(--sui-secondary);
+    --bs-btn-border-color: var(--sui-border);
+    --bs-btn-hover-bg:     var(--sui-secondary);
+    --bs-btn-hover-border-color: var(--sui-secondary);
+    --bs-btn-active-bg:    var(--sui-secondary-active);
+    --bs-btn-active-border-color: var(--sui-secondary-active);
+    --bs-btn-disabled-color: var(--sui-secondary);
+    --bs-btn-disabled-border-color: var(--sui-border);
+}
+
+.btn-outline-success {
+    --bs-btn-color:        var(--sui-success);
+    --bs-btn-border-color: var(--sui-success);
+    --bs-btn-hover-bg:     var(--sui-success);
+    --bs-btn-hover-border-color: var(--sui-success);
+    --bs-btn-active-bg:    var(--sui-success-dark);
+    --bs-btn-active-border-color: var(--sui-success-dark);
+}
+
+.btn-outline-danger {
+    --bs-btn-color:        var(--sui-danger);
+    --bs-btn-border-color: var(--sui-danger);
+    --bs-btn-hover-bg:     var(--sui-danger);
+    --bs-btn-hover-border-color: var(--sui-danger);
+    --bs-btn-hover-color:  var(--sui-fg-on-danger);
+    --bs-btn-active-bg:    var(--sui-danger-dark);
+    --bs-btn-active-border-color: var(--sui-danger-dark);
+}
+
+.btn-outline-warning {
+    --bs-btn-color:        var(--sui-warning-dark);
+    --bs-btn-border-color: var(--sui-warning);
+    --bs-btn-hover-bg:     var(--sui-warning);
+    --bs-btn-hover-border-color: var(--sui-warning);
+}
+
+.btn-outline-info {
+    --bs-btn-color:        var(--sui-info);
+    --bs-btn-border-color: var(--sui-info);
+    --bs-btn-hover-bg:     var(--sui-info);
+    --bs-btn-hover-border-color: var(--sui-info);
+}
+
+.btn-link {
+    --bs-btn-color:       var(--sui-primary);
+    --bs-btn-hover-color: var(--sui-primary-hover);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   3. Карти, полета, таблици
+   ══════════════════════════════════════════════════════════════════════════ */
+
+.card {
+    --bs-card-bg:            var(--sui-card-bg);
+    --bs-card-color:         var(--sui-fg);
+    --bs-card-border-color:  var(--sui-card-border);
+    --bs-card-border-radius: var(--sui-card-radius);
+    --bs-card-cap-bg:        var(--sui-bg-subtle);
+    --bs-card-cap-color:     var(--sui-fg);
+    --bs-card-spacer-x:      var(--sui-card-padding);
+    --bs-card-spacer-y:      var(--sui-card-padding);
+    --bs-card-box-shadow:    var(--sui-card-shadow);
+}
+
+.form-control,
+.form-select {
+    background-color: var(--sui-input-bg);
+    border-color: var(--sui-input-border);
+    border-radius: var(--sui-input-radius);
+    color: var(--sui-fg);
+    padding: var(--sui-input-padding-y) var(--sui-input-padding-x);
+    font-size: var(--sui-input-font-size);
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--sui-border-focus);
+    box-shadow: var(--sui-input-focus-ring);
+}
+
+.form-control::placeholder { color: var(--sui-fg-subtle); }
+
+.form-check-input:checked {
+    background-color: var(--sui-primary);
+    border-color: var(--sui-primary);
+}
+.form-check-input:focus {
+    border-color: var(--sui-border-focus);
+    box-shadow: var(--sui-input-focus-ring);
+}
+
+.table {
+    --bs-table-color:       var(--sui-fg);
+    --bs-table-bg:          transparent;
+    --bs-table-border-color: var(--sui-table-border);
+    --bs-table-striped-bg:  var(--sui-table-stripe-bg);
+    --bs-table-striped-color: var(--sui-fg);
+    --bs-table-hover-bg:    var(--sui-table-hover-bg);
+    --bs-table-hover-color: var(--sui-fg);
+}
+
+.table > thead {
+    background-color: var(--sui-table-header-bg);
+    font-weight: var(--sui-table-header-weight);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   4. Навигация, значки, предупреждения, изскачащи
+   ══════════════════════════════════════════════════════════════════════════ */
+
+.nav-pills {
+    --bs-nav-pills-link-active-bg: var(--sui-primary);
+    --bs-nav-pills-link-active-color: var(--sui-fg-on-primary);
+    --bs-nav-pills-border-radius: var(--sui-radius-md);
+}
+
+.nav-tabs {
+    --bs-nav-tabs-border-color: var(--sui-border);
+    --bs-nav-tabs-link-active-bg: var(--sui-bg);
+    --bs-nav-tabs-link-active-color: var(--sui-primary);
+    --bs-nav-tabs-link-active-border-color: var(--sui-border) var(--sui-border) var(--sui-bg);
+    --bs-nav-tabs-border-radius: var(--sui-radius-md);
+}
+
+.nav { --bs-nav-link-color: var(--sui-fg-muted); --bs-nav-link-hover-color: var(--sui-primary); }
+
+.badge { --bs-badge-border-radius: var(--sui-radius-sm); }
+.badge.text-bg-primary { background-color: var(--sui-primary) !important; color: var(--sui-fg-on-primary) !important; }
+.badge.text-bg-success { background-color: var(--sui-success) !important; }
+.badge.text-bg-danger  { background-color: var(--sui-danger)  !important; color: var(--sui-fg-on-danger) !important; }
+.badge.text-bg-warning { background-color: var(--sui-warning) !important; }
+.badge.text-bg-info    { background-color: var(--sui-info)    !important; }
+
+.alert { --bs-alert-border-radius: var(--sui-radius-md); }
+.alert-primary { --bs-alert-bg: var(--sui-primary-light); --bs-alert-border-color: var(--sui-primary-light); --bs-alert-color: var(--sui-primary-dark); }
+.alert-success { --bs-alert-bg: var(--sui-success-light); --bs-alert-border-color: var(--sui-success-light); --bs-alert-color: var(--sui-success-dark); }
+.alert-danger  { --bs-alert-bg: var(--sui-danger-light);  --bs-alert-border-color: var(--sui-danger-light);  --bs-alert-color: var(--sui-danger-dark); }
+.alert-warning { --bs-alert-bg: var(--sui-warning-light); --bs-alert-border-color: var(--sui-warning-light); --bs-alert-color: var(--sui-warning-dark); }
+.alert-info    { --bs-alert-bg: var(--sui-info-light);    --bs-alert-border-color: var(--sui-info-light);    --bs-alert-color: var(--sui-info-dark); }
+
+.dropdown-menu {
+    --bs-dropdown-bg:            var(--sui-bg);
+    --bs-dropdown-color:         var(--sui-fg);
+    --bs-dropdown-border-color:  var(--sui-border);
+    --bs-dropdown-border-radius: var(--sui-radius-md);
+    --bs-dropdown-link-color:    var(--sui-fg);
+    --bs-dropdown-link-hover-bg: var(--sui-bg-muted);
+    --bs-dropdown-link-active-bg: var(--sui-primary);
+    --bs-dropdown-link-active-color: var(--sui-fg-on-primary);
+    --bs-dropdown-box-shadow:    var(--sui-shadow-lg);
+}
+
+.modal {
+    --bs-modal-bg:            var(--sui-bg);
+    --bs-modal-color:         var(--sui-fg);
+    --bs-modal-border-color:  var(--sui-border);
+    --bs-modal-border-radius: var(--sui-modal-radius);
+    --bs-modal-padding:       var(--sui-modal-padding);
+    --bs-modal-box-shadow:    var(--sui-modal-shadow);
+    --bs-modal-header-border-color: var(--sui-border);
+    --bs-modal-footer-border-color: var(--sui-border);
+}
+
+.offcanvas, .offcanvas-start, .offcanvas-end, .offcanvas-top, .offcanvas-bottom {
+    --bs-offcanvas-bg:           var(--sui-bg);
+    --bs-offcanvas-color:        var(--sui-fg);
+    --bs-offcanvas-border-color: var(--sui-border);
+}
+
+.list-group {
+    --bs-list-group-bg:            var(--sui-bg);
+    --bs-list-group-color:         var(--sui-fg);
+    --bs-list-group-border-color:  var(--sui-border);
+    --bs-list-group-border-radius: var(--sui-radius-md);
+    --bs-list-group-action-hover-bg: var(--sui-bg-muted);
+    --bs-list-group-active-bg:     var(--sui-primary);
+    --bs-list-group-active-border-color: var(--sui-primary);
+    --bs-list-group-active-color:  var(--sui-fg-on-primary);
+}
+
+.pagination {
+    --bs-pagination-color:            var(--sui-fg-muted);
+    --bs-pagination-bg:               var(--sui-bg);
+    --bs-pagination-border-color:     var(--sui-border);
+    --bs-pagination-border-radius:    var(--sui-radius-md);
+    --bs-pagination-hover-bg:         var(--sui-bg-muted);
+    --bs-pagination-hover-color:      var(--sui-primary);
+    --bs-pagination-active-bg:        var(--sui-primary);
+    --bs-pagination-active-border-color: var(--sui-primary);
+    --bs-pagination-active-color:     var(--sui-fg-on-primary);
+    --bs-pagination-focus-box-shadow: var(--sui-input-focus-ring);
+}
+
+.progress {
+    --bs-progress-bg:            var(--sui-bg-muted);
+    --bs-progress-bar-bg:        var(--sui-primary);
+    --bs-progress-border-radius: var(--sui-radius-full);
+}
+
+.tooltip { --bs-tooltip-bg: var(--sui-fg); --bs-tooltip-color: var(--sui-bg); --bs-tooltip-border-radius: var(--sui-radius-sm); }
+
+.popover {
+    --bs-popover-bg:            var(--sui-bg);
+    --bs-popover-body-color:    var(--sui-fg);
+    --bs-popover-border-color:  var(--sui-border);
+    --bs-popover-border-radius: var(--sui-radius-md);
+    --bs-popover-header-bg:     var(--sui-bg-subtle);
+}
+
+.accordion {
+    --bs-accordion-bg:            var(--sui-bg);
+    --bs-accordion-color:         var(--sui-fg);
+    --bs-accordion-border-color:  var(--sui-border);
+    --bs-accordion-border-radius: var(--sui-radius-md);
+    --bs-accordion-btn-bg:        var(--sui-bg);
+    --bs-accordion-active-bg:     var(--sui-primary-light);
+    --bs-accordion-active-color:  var(--sui-primary-dark);
+}
+
+.breadcrumb { --bs-breadcrumb-item-active-color: var(--sui-fg-muted); }
+
+.toast {
+    --bs-toast-bg:            var(--sui-bg);
+    --bs-toast-color:         var(--sui-fg);
+    --bs-toast-border-color:  var(--sui-border);
+    --bs-toast-border-radius: var(--sui-toast-radius);
+    --bs-toast-box-shadow:    var(--sui-toast-shadow);
+    --bs-toast-header-bg:     var(--sui-bg-subtle);
+}
+
+.spinner-border, .spinner-grow { color: var(--sui-primary); }
+
+/* помощните класове на Bootstrap за цвят също следват темата */
+.text-primary { color: var(--sui-primary) !important; }
+.text-success { color: var(--sui-success) !important; }
+.text-danger  { color: var(--sui-danger)  !important; }
+.text-warning { color: var(--sui-warning) !important; }
+.text-info    { color: var(--sui-info)    !important; }
+.text-muted   { color: var(--sui-fg-muted) !important; }
+.bg-primary   { background-color: var(--sui-primary) !important; }
+.bg-success   { background-color: var(--sui-success) !important; }
+.bg-danger    { background-color: var(--sui-danger)  !important; }
+.bg-warning   { background-color: var(--sui-warning) !important; }
+.bg-info      { background-color: var(--sui-info)    !important; }
+.border       { border-color: var(--sui-border) !important; }

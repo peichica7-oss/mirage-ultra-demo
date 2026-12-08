@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="bg" data-sui-theme="mirage-ultra" data-sui-look="aurora" data-sui-motion="on" data-sui-mode="light" data-sui-density="comfortable">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SiriusUI — Mirage Ultra · Aurora (демо на счетоводно приложение)</title>
+
+<!-- Vendored Bootstrap + icons (no CDN) -->
+<link href="../../vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+<link href="../../vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+<!-- SiriusUI -->
+<link href="../../css/tokens.css" rel="stylesheet">
+<link href="../../css/base.css" rel="stylesheet">
+<link href="../../css/components.css" rel="stylesheet">
+<link href="../../css/fonts.css" rel="stylesheet">
+<link href="../../css/icons.css" rel="stylesheet">
+<link href="../../css/themes/mirage-ultra.css" rel="stylesheet">
+<link href="../../css/themes/mirage-ultra-aurora.css" rel="stylesheet">
+<!-- Token bridge to Bootstrap: must be last -->
+<link href="../../css/bootstrap-bridge.css" rel="stylesheet">
+
+<style>
+/* Page layout of THIS demo only. Everything visual comes from the mirage-ultra theme. */
+body { margin: 0; background-color: var(--sui-bg); color: var(--sui-fg); font-family: var(--sui-font-sans); font-size: 0.92rem; }
+.mx-top { position: sticky; top: 0; z-index: 1020; display: flex; align-items: center; gap: 0.6rem; padding: 0.5rem 1rem;
+  background: var(--sui-bg); border-bottom: 1px solid var(--sui-border); }
+[data-sui-look="aurora"] .mx-top { background: var(--sui-mu-glass); }
+.mx-brand { font-weight: 800; color: var(--sui-primary); white-space: nowrap; display: flex; align-items: center; gap: 0.45rem; }
+.mx-logo { width: 1.7rem; height: 1.7rem; border-radius: 0.55rem; background: var(--sui-mu-grad, var(--sui-primary)); color: #fff; display: grid; place-items: center; font-size: 0.95rem; }
+.mx-crumb { min-width: 0; flex: 0 1 auto; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mx-crumb span { color: var(--sui-fg-muted); font-weight: 400; }
+.mx-cmd { min-width: 250px; white-space: nowrap; flex: none; text-align: left; color: var(--sui-fg-muted) !important; font-weight: 400 !important; display: flex; align-items: center; gap: 0.5rem; }
+.mx-cmd kbd { margin-left: auto; background: var(--sui-card-bg); color: var(--sui-fg-muted); border: 1px solid var(--sui-border); font-size: 0.72rem; }
+.mx-avatar { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 0.75rem;
+  background: var(--sui-primary-light); color: var(--sui-primary); flex: none; }
+/* Hidden navigator: a thin strip at the left edge reveals it on hover. */
+.mx-edge { position: fixed; left: 0; top: 0; bottom: 0; width: 12px; z-index: 1030; }
+.mx-nav { position: fixed; left: 0; top: 0; bottom: 0; width: 270px; z-index: 1031; transform: translateX(-102%);
+  transition: transform 0.18s ease; overflow-y: auto; border-right: 1px solid var(--sui-border); box-shadow: var(--sui-shadow-lg); height: auto; }
+.mx-edge:hover + .mx-nav, .mx-nav:hover, .mx-nav:focus-within, .mx-nav.open { transform: none; }
+.mx-main { padding: 1.1rem 1.4rem 3rem; max-width: 1500px; margin: 0 auto; }
+.mx-view { display: none; } .mx-view.on { display: block; }
+.mx-h { font-size: 1.3rem; font-weight: 700; margin: 0 0 0.9rem; }
+.mx-tools { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-bottom: 0.9rem; }
+.mx-sp { flex: 1; }
+.mx-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mx-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
+.mx-tile-link { display: flex; align-items: center; gap: 0.5rem; padding: 0.35rem 0.5rem; border-radius: var(--sui-radius-sm); cursor: pointer; }
+.mx-tile-link:hover { background: var(--sui-primary-subtle); color: var(--sui-primary); }
+.mx-tile-link .badge { margin-left: auto; }
+.mx-kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+.mx-kpi .card { padding: 0.9rem 1rem; position: relative; overflow: hidden; } .mx-kpi small { color: var(--sui-fg-muted); display: block; } .mx-kpi b { font-size: 1.5rem; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.mx-kpi-head { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.35rem; }
+.mx-kpi-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 0.5rem; }
+.mx-kpi svg.sui-mu-spark { width: 96px; height: 34px; flex: none; }
+.mx-delta { font-size: 0.74rem; font-weight: 700; display: flex; align-items: center; gap: 0.15rem; }
+.mx-delta.up { color: var(--sui-mu-ok, #15803d); } .mx-delta.flat { color: var(--sui-fg-muted); }
+.mx-chart { position: relative; } .mx-chart svg { width: 100%; height: 190px; display: block; }
+.mx-chart .grid { stroke: var(--sui-table-border); stroke-width: 1; } .mx-chart text { fill: var(--sui-fg-muted); font-size: 11px; }
+.mx-chart text.val { fill: var(--sui-fg); font-weight: 700; }
+.mx-chart .bar { fill: var(--sui-primary); transform-box: fill-box; transform-origin: bottom; animation: mx-grow 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(var(--i) * 50ms); }
+.mx-chart .hit { fill: transparent; } .mx-chart g.col:hover .bar, .mx-chart g.col:focus .bar { fill: var(--sui-accent, var(--sui-primary)); } .mx-chart g.col { outline: none; }
+@keyframes mx-grow { from { transform: scaleY(0); } }
+.mx-tip { position: absolute; pointer-events: none; background: var(--sui-fg); color: var(--sui-card-bg); font-size: 0.75rem; padding: 0.25rem 0.5rem; border-radius: 6px; transform: translate(-50%, -110%); white-space: nowrap; opacity: 0; transition: opacity 0.12s; }
+.mx-tip.on { opacity: 1; }
+.mx-feed time { margin-left: auto; color: var(--sui-fg-muted); font-size: 0.74rem; white-space: nowrap; }
+.mx-ringcell { display: flex; align-items: center; gap: 0.5rem; } .mx-ringcell svg { width: 30px; height: 30px; }
+.badge i { margin-right: 0.25rem; } [data-badge]:empty { display: none; }
+.badge .sui-mu-check { width: 0.9em; height: 0.9em; margin-right: 0.25rem; vertical-align: -0.1em; }
+.mx-paper { background: #fff; color: #1c2330; border: 1px solid var(--sui-border); box-shadow: var(--sui-shadow-inner); padding: 1.1rem; font-size: 0.8rem; min-height: 520px; }
+.mx-paper hr { margin: 0.6rem 0; } .mx-paper mark { background: #ffe9a8; color: #1c2330; padding: 0 2px; border-radius: 3px; }
+.mx-paper.why mark { outline: 2px solid var(--sui-primary); outline-offset: 1px; transition: outline-color 0.3s; }
+.mx-side { padding: 1rem; } .mx-lb { font-size: 0.75rem; color: var(--sui-fg-muted); margin-bottom: 0.15rem; display: block; }
+.mx-sal { font-size: 0.8rem; color: var(--sui-fg-muted); margin-top: 0.2rem; } .mx-sal b { color: var(--sui-fg); }
+.mx-feed li { padding: 0.45rem 0; border-bottom: 1px solid var(--sui-table-border); display: flex; gap: 0.6rem; } .mx-feed li:last-child { border: 0; }
+.mx-step { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-size: 0.72rem; font-weight: 700; }
+.mx-step.y { background: var(--sui-mu-ok-bg); color: var(--sui-mu-ok); } .mx-step.w { background: var(--sui-mu-warn-bg); color: var(--sui-mu-warn); } .mx-step.x { background: var(--sui-bg-muted); color: var(--sui-fg-muted); }
+.mx-drop { border: 2px dashed var(--sui-border-hover); border-radius: var(--sui-radius-lg); padding: 1rem; background: var(--sui-card-bg); height: 100%; }
+.mx-st-ok { background: var(--sui-mu-ok-bg, #d9f2e4); color: var(--sui-mu-ok, #16794a); } .mx-st-warn { background: var(--sui-mu-warn-bg, #ffedcc); color: var(--sui-mu-warn, #9a5b00); } .mx-st-n { background: var(--sui-bg-muted); color: var(--sui-fg-muted); } .mx-st-x { background: var(--sui-mu-danger-bg, #fde2e1); color: var(--sui-mu-danger, #a12622); }
+.mx-rowin { min-width: 70px; padding: 0.15rem 0.4rem; font-size: inherit; }
+.mx-note { font-size: 0.78rem; color: var(--sui-fg-muted); }
+.sui-command-empty { font-size: 0 !important; } .sui-command-empty::after { content: 'Няма резултати'; font-size: 0.9rem; }
+@media (max-width: 900px) { .mx-cmd { min-width: 0; } .mx-cmd span, .mx-hide-sm { display: none; } }
+</style>
+</head>
+<body>
+
+<div class="mx-edge" aria-hidden="true"></div>
+<nav class="mx-nav sui-sidebar" id="nav" aria-label="Главно меню"><div class="sui-sidebar-nav" id="navItems"></div></nav>
+
+<header class="mx-top sui-mu-glassbar">
+  <button class="btn btn-sm btn-light" id="navBtn" title="Меню (или мишката в левия край)" aria-label="Меню"><i class="bi bi-list"></i></button>
+  <span class="mx-brand"><span class="mx-logo sui-mu-brandmark"><i class="bi bi-stars"></i></span><span class="sui-mu-brandtext">Mirage Ultra</span></span>
+  <select class="form-select form-select-sm mx-hide-sm" style="width:auto" aria-label="Фирма"><option>Пакет ЕООД</option><option>Тестова фирма ЕООД</option></select>
+  <span class="mx-crumb" id="crumb"></span>
+  <span class="mx-sp"></span>
+  <button class="btn btn-sm btn-light mx-cmd" id="cmdBtn"><i class="bi bi-search"></i><span>Търси или команда…</span><kbd>Ctrl K</kbd></button>
+  <div class="btn-group btn-group-sm mx-hide-sm" role="group" aria-label="Плътност">
+    <button class="btn btn-light" data-density="compact">Плътно</button>
+    <button class="btn btn-light active" data-density="comfortable">Удобно</button>
+  </div>
+  <button class="btn btn-sm btn-light mx-hide-sm" id="lookBtn" title="Смяна на визията: Aurora / класическа" aria-label="Визия"><i class="bi bi-palette"></i></button>
+  <button class="btn btn-sm btn-light active mx-hide-sm" id="motionBtn" title="Анимации: включени / изключени" aria-label="Анимации" aria-pressed="true"><i class="bi bi-magic"></i></button>
+  <button class="btn btn-sm btn-light" id="modeBtn" title="Тъмен / светъл режим" aria-label="Тъмен режим"><i class="bi bi-moon-stars"></i></button>
+  <span class="mx-avatar" title="Потребител">АТ</span>
+</header>
+
+<main class="mx-main">
+
+  <!-- НАЧАЛО -->
+  <section class="mx-view" data-view="home">
+    <h1 class="mx-h">Начало · Пакет ЕООД · декември 2026</h1>
+    <div class="mx-kpi" id="kpis"></div>
+    <div class="row g-3">
+      <div class="col-lg-8">
+        <div class="card mb-3"><div class="card-body">
+          <div class="d-flex align-items-center gap-2 mb-1"><span class="sui-mu-icon"><i class="bi bi-bar-chart"></i></span>
+            <div><h2 class="h6 fw-bold mb-0">Автоматично осчетоводени документи по дни</h2><span class="mx-note">последните 7 работни дни · брой документи · примерни данни</span></div></div>
+          <div class="mx-chart" id="chart"></div>
+          <details class="mx-note"><summary>Покажи като таблица</summary><table class="table table-sm mt-2" id="chartTable"></table></details>
+        </div></div>
+        <div class="mx-tiles" id="tiles"></div>
+      </div>
+      <div class="col-lg-4"><div class="card"><div class="card-body">
+        <h2 class="h6 fw-bold d-flex align-items-center gap-2"><span class="sui-mu-live" aria-hidden="true"></span> Какво се случи <span class="mx-note fw-normal ms-auto">на живо</span></h2>
+        <ul class="list-unstyled mb-0 mx-feed" id="feed"></ul>
+      </div></div></div>
+    </div>
+  </section>
+
+  <!-- ДОКУМЕНТИ -->
+  <section class="mx-view" data-view="docs">
+    <h1 class="mx-h">Документи</h1>
+    <div class="mx-tools">
+      <ul class="nav nav-pills gap-2" id="docFilter">
+        <li class="nav-item"><button class="nav-link active" data-f="all">Всички <span data-c="all"></span></button></li>
+        <li class="nav-item"><button class="nav-link" data-f="open">За преглед <span data-c="open"></span></button></li>
+        <li class="nav-item"><button class="nav-link" data-f="posted">Осчетоводени <span data-c="posted"></span></button></li>
+        <li class="nav-item"><button class="nav-link" data-f="withdrawn">Оттеглени <span data-c="withdrawn"></span></button></li>
+        <li class="nav-item"><button class="nav-link" data-f="void">Анулирани <span data-c="void"></span></button></li>
+      </ul>
+      <span class="mx-sp"></span>
+      <label class="d-flex align-items-center gap-2 mb-0"><span class="mx-note">Към дата</span><input type="date" class="form-control form-control-sm" id="docDate" value="2026-12-08" style="width:auto"></label>
+      <button class="btn btn-sm btn-light" data-act="upload"><i class="bi bi-upload"></i> Качи документи</button>
+      <button class="btn btn-sm btn-primary" data-act="newop"><i class="bi bi-plus-lg"></i> Нова операция</button>
+    </div>
+    <div class="card"><div class="table-responsive"><table class="table sui-table">
+      <thead><tr><th>Документ</th><th>Дата</th><th>Контрагент</th><th class="mx-num">Общо</th><th>Състояние</th><th>Операция</th><th>Действия</th></tr></thead>
+      <tbody id="docRows"></tbody></table></div></div>
+  </section>
+
+  <!-- ОСЧЕТОВОДЯВАНЕ НА ФАКТУРА -->
+  <section class="mx-view" data-view="invoice">
+    <div class="mx-tools"><h1 class="mx-h mb-0" id="invTitle"></h1><span class="mx-sp"></span>
+      <button class="btn btn-sm btn-light" data-go="docs"><i class="bi bi-arrow-left"></i> Към документите</button></div>
+    <div class="row g-3">
+      <div class="col-lg-4"><div class="mx-paper" id="invPaper"></div></div>
+      <div class="col-lg-8">
+        <div class="card mb-3"><div class="card-body"><div class="row g-2" id="invHead"></div></div></div>
+        <div class="card mb-3"><div class="table-responsive"><table class="table sui-table">
+          <thead><tr><th>Ред от фактурата</th><th class="mx-num">К-во</th><th class="mx-num">Цена</th><th>ДДС %</th><th class="mx-num">Стойност</th><th>Сметка</th><th>Партида</th><th></th></tr></thead>
+          <tbody id="invLines"></tbody></table></div>
+          <div class="p-2" id="invAddWrap"><button class="btn btn-sm btn-light" id="invAdd"><i class="bi bi-plus-lg"></i> Добави ред</button></div></div>
+        <div class="card mb-3">
+          <div class="d-flex flex-wrap align-items-center gap-2 p-2 px-3">
+            <b>Контировка</b><span class="badge mx-st-n" id="invOp"></span>
+            <button class="sui-mu-ai" id="whyBtn"><i class="bi bi-stars"></i> Предложена · Защо?</button>
+            <span class="mx-sp"></span>
+            <span id="invNew" class="d-flex flex-wrap gap-1"></span>
+          </div>
+          <div class="table-responsive"><table class="table sui-table">
+            <thead><tr><th class="sui-mu-debit">ДЕБИТ сметка</th><th class="sui-mu-debit">Дебит партида</th><th class="sui-mu-credit">КРЕДИТ сметка</th><th class="sui-mu-credit">Кредит партида</th><th class="mx-num">Сума</th></tr></thead>
+            <tbody id="invEntry"></tbody></table></div>
+          <div class="p-2 px-3 mx-note" id="invBal"></div>
+        </div>
+        <div class="mx-tools" id="invFoot"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- БАНКА -->
+  <section class="mx-view" data-view="bank">
+    <h1 class="mx-h">Банкови извлечения</h1>
+    <div class="mx-tools">
+      <ul class="nav nav-pills gap-2"><li class="nav-item"><button class="nav-link active">ОББ · EUR · извлечение 48 / 01–06.12</button></li><li class="nav-item"><button class="nav-link">ДСК · EUR</button></li></ul>
+      <span class="mx-sp"></span>
+      <button class="btn btn-sm btn-light" data-act="upload"><i class="bi bi-upload"></i> Качи извлечение</button>
+      <button class="btn btn-sm btn-primary" id="bankAll"></button>
+    </div>
+    <div class="mx-kpi">
+      <div class="card"><small>Начално салдо</small><b>24 310,55</b></div><div class="card"><small>Постъпления</small><b>4 580,00</b></div>
+      <div class="card"><small>Плащания</small><b>10 813,70</b></div><div class="card"><small>Крайно салдо = сметка 503</small><b>18 076,85</b></div>
+    </div>
+    <div class="card"><div class="table-responsive"><table class="table sui-table">
+      <thead><tr><th>Дата</th><th>Основание</th><th class="mx-num">Сума</th><th class="sui-mu-debit">ДЕБИТ сметка</th><th class="sui-mu-debit">Партида</th><th class="sui-mu-credit">КРЕДИТ сметка</th><th class="sui-mu-credit">Партида</th><th>Операция</th></tr></thead>
+      <tbody id="bankRows"></tbody></table></div></div>
+  </section>
+
+  <!-- КОНТИРОВКИ -->
+  <section class="mx-view" data-view="ledger">
+    <h1 class="mx-h">Контировки</h1>
+    <div class="mx-tools">
+      <ul class="nav nav-pills gap-2"><li class="nav-item"><button class="nav-link active">Записи</button></li><li class="nav-item"><button class="nav-link">Чернови 2</button></li><li class="nav-item"><button class="nav-link">Партиди</button></li><li class="nav-item"><button class="nav-link">Салда към дата</button></li></ul>
+      <span class="mx-sp"></span>
+      <input class="form-control form-control-sm" id="ledgerQ" placeholder="Филтър: сметка, документ, партида…" style="width:260px" aria-label="Филтър">
+      <button class="btn btn-sm btn-light" data-act="excel"><i class="bi bi-file-earmark-spreadsheet"></i> Excel</button>
+      <button class="btn btn-sm btn-primary" data-act="newop"><i class="bi bi-plus-lg"></i> Нова операция</button>
+    </div>
+    <div class="card"><div class="table-responsive"><table class="table sui-table">
+      <thead><tr><th>МО</th><th>№ оп.</th><th>Дата</th><th>Документ</th><th class="sui-mu-debit">ДЕБИТ сметка</th><th class="sui-mu-debit">Партида</th><th class="sui-mu-credit">КРЕДИТ сметка</th><th class="sui-mu-credit">Партида</th><th class="mx-num">Сума</th></tr></thead>
+      <tbody id="ledgerRows"></tbody></table></div></div>
+  </section>
+
+  <!-- ДДС -->
+  <section class="mx-view" data-view="vat">
+    <h1 class="mx-h">ДДС · декември 2026</h1>
+    <div class="mx-tools">
+      <ul class="nav nav-pills gap-2"><li class="nav-item"><button class="nav-link active">Дневник на покупките</button></li><li class="nav-item"><button class="nav-link">Дневник на продажбите</button></li><li class="nav-item"><button class="nav-link">Декларация</button></li><li class="nav-item"><button class="nav-link">VIES</button></li></ul>
+      <span class="mx-sp"></span><button class="btn btn-sm btn-light" data-act="excel">Excel</button><button class="btn btn-sm btn-primary" data-act="nap">Файлове за НАП</button>
+    </div>
+    <div class="mx-kpi">
+      <div class="card"><small>ДДС по продажби</small><b>3 204,00</b></div><div class="card"><small>Данъчен кредит</small><b>1 292,00</b></div>
+      <div class="card"><small>ДДС за внасяне</small><b>1 912,00</b></div><div class="card"><small>Срок за подаване</small><b>14.01.2027</b></div>
+    </div>
+    <div class="card"><div class="table-responsive"><table class="table sui-table">
+      <thead><tr><th>№</th><th>Дата</th><th>Документ №</th><th>Контрагент</th><th>ДДС номер</th><th class="mx-num">Данъчна основа</th><th class="mx-num">ДДС</th><th>Третиране</th></tr></thead>
+      <tbody id="vatRows"></tbody></table></div></div>
+  </section>
+
+  <!-- СПРАВКИ -->
+  <section class="mx-view" data-view="reports">
+    <h1 class="mx-h">Справки</h1>
+    <div class="row g-3">
+      <div class="col-lg-3"><div class="card"><div class="list-group list-group-flush" id="repList"></div></div></div>
+      <div class="col-lg-9">
+        <div class="mx-tools"><input type="date" class="form-control form-control-sm" value="2026-12-01" style="width:auto" aria-label="От дата"><input type="date" class="form-control form-control-sm" value="2026-12-08" style="width:auto" aria-label="До дата">
+          <span class="mx-sp"></span><button class="btn btn-sm btn-light" data-act="print">Печат</button><button class="btn btn-sm btn-primary" data-act="excel">Excel</button></div>
+        <div class="card"><div class="table-responsive"><table class="table sui-table"><thead id="repHead"></thead><tbody id="repRows"></tbody></table></div></div>
+        <p class="mx-note mt-2" id="repNote"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ДЪЛГОТРАЙНИ АКТИВИ -->
+  <section class="mx-view" data-view="assets">
+    <h1 class="mx-h">Дълготрайни активи</h1>
+    <div class="mx-tools">
+      <ul class="nav nav-pills gap-2"><li class="nav-item"><button class="nav-link active">Картони</button></li><li class="nav-item"><button class="nav-link">Амортизации</button></li><li class="nav-item"><button class="nav-link">Инвентарна книга</button></li></ul>
+      <span class="mx-sp"></span><span class="mx-note">Щракнете върху ред, за да отворите картона.</span><button class="btn btn-sm btn-light" data-act="excel">Excel</button>
+    </div>
+    <div class="card"><div class="table-responsive"><table class="table sui-table">
+      <thead><tr><th>Инв. №</th><th>Наименование</th><th>Група</th><th>Въведен</th><th class="mx-num">Отчетна стойност</th><th class="mx-num">Амортизация</th><th class="mx-num">Балансова стойност</th></tr></thead>
+      <tbody id="assetRows"></tbody></table></div></div>
+  </section>
+
+  <!-- ПРИКЛЮЧВАНЕ НА МЕСЕЦА -->
+  <section class="mx-view" data-view="month">
+    <h1 class="mx-h">Приключване на месеца · ноември 2026</h1>
+    <div class="card"><div class="table-responsive"><table class="table sui-table">
+      <thead><tr><th>Фирма</th><th>Документи</th><th>Осчетоводени</th><th>Банка равнена</th><th>Амортизации</th><th>ДДС подадено</th><th>Период заключен</th><th></th></tr></thead>
+      <tbody id="monthRows"></tbody></table></div></div>
+  </section>
+
+  <!-- НОВА ФИРМА -->
+  <section class="mx-view" data-view="newfirm">
+    <h1 class="mx-h">Нова фирма · импорт на данни</h1>
+    <ul class="nav nav-pills gap-2 mb-3"><li class="nav-item"><button class="nav-link"><i class="bi bi-check-lg"></i> 1 Данни за фирмата</button></li><li class="nav-item"><button class="nav-link active">2 Импорт на данни</button></li><li class="nav-item"><button class="nav-link">3 Модули</button></li><li class="nav-item"><button class="nav-link">4 Готово</button></li></ul>
+    <div class="row g-3" id="firmDrops"></div>
+    <div class="card mt-3"><div class="card-body d-flex flex-wrap align-items-center gap-2">
+      <span class="badge mx-st-ok">Права</span><span>Вие създавате фирмата и получавате всички права в нея.</span><span class="mx-sp"></span>
+      <button class="btn btn-sm btn-light">Назад</button><button class="btn btn-sm btn-primary" data-act="firmnext">Напред</button></div></div>
+  </section>
+</main>
+
+<!-- НОВА ОПЕРАЦИЯ (popup) -->
+<div class="modal fade sui-dialog" id="opModal" tabindex="-1" aria-labelledby="opTitle" aria-hidden="true"><div class="modal-dialog modal-lg modal-dialog-centered"><div class="modal-content">
+  <div class="modal-header"><h2 class="modal-title h5" id="opTitle">Нова операция</h2><span class="badge mx-st-n ms-2" id="opNo"></span><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Затвори"></button></div>
+  <div class="modal-body p-0">
+    <div class="row g-2 p-3">
+      <div class="col-md-3"><label class="mx-lb" for="opDate">Дата</label><input type="date" class="form-control form-control-sm" id="opDate" value="2026-12-08"></div>
+      <div class="col-md-3"><label class="mx-lb" for="opDoc">Документ №</label><input class="form-control form-control-sm" id="opDoc" value="ПКО-000118"></div>
+      <div class="col-md-6"><label class="mx-lb" for="opText">Основание</label><input class="form-control form-control-sm" id="opText" value="Вноска в каса от клиент"></div>
+    </div>
+    <div class="row g-0 border-top">
+      <div class="col-md-6 mx-side sui-mu-debit"><div class="sui-mu-debit-title mb-2">ДЕБИТ</div>
+        <label class="mx-lb" for="opD">Сметка (номер или име)</label><input class="form-control form-control-sm" id="opD" list="accList" value="501 Каса в евро"><div class="mx-sal" id="opDSal"></div>
+        <label class="mx-lb mt-2" for="opDP">Партида</label><input class="form-control form-control-sm" id="opDP" list="partList" value="Каса офис">
+        <div class="mt-2 d-flex flex-wrap gap-1"><button class="btn btn-sm btn-light" data-new="Партида">+ Партида</button><button class="btn btn-sm btn-light" data-new="Склад">+ Склад</button><button class="btn btn-sm btn-light" data-new="Група">+ Група</button><button class="btn btn-sm btn-light" data-new="Стока">+ Стока</button></div></div>
+      <div class="col-md-6 mx-side sui-mu-credit"><div class="sui-mu-credit-title mb-2">КРЕДИТ</div>
+        <label class="mx-lb" for="opK">Сметка (номер или име)</label><input class="form-control form-control-sm" id="opK" list="accList" value="411 Клиенти"><div class="mx-sal" id="opKSal"></div>
+        <label class="mx-lb mt-2" for="opKP">Контрагент / партида</label><input class="form-control form-control-sm" id="opKP" list="partList" value="Клиент Алфа ЕООД">
+        <div class="mt-2 d-flex flex-wrap gap-1"><button class="btn btn-sm btn-light" data-new="Контрагент">+ Контрагент</button><button class="btn btn-sm btn-light" data-new="Партида">+ Партида</button></div></div>
+    </div>
+    <datalist id="accList"></datalist><datalist id="partList"></datalist>
+  </div>
+  <div class="modal-footer"><label class="mx-lb mb-0" for="opSum">Сума</label><input class="form-control form-control-sm mx-num" id="opSum" value="3600.00" style="width:140px" inputmode="decimal">
+    <span class="mx-sp"></span><button class="btn btn-light" data-bs-dismiss="modal">Отказ</button><button class="btn btn-primary" id="opPost">Осчетоводи <kbd class="ms-1">Enter</kbd></button></div>
+</div></div></div>
+
+<!-- КАРТОН НА АКТИВ (popup) -->
+<div class="modal fade sui-dialog" id="assetModal" tabindex="-1" aria-labelledby="assetTitle" aria-hidden="true"><div class="modal-dialog modal-lg modal-dialog-centered"><div class="modal-content">
+  <div class="modal-header"><h2 class="modal-title h5" id="assetTitle"></h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Затвори"></button></div>
+  <div class="modal-body"><div class="row g-2" id="assetForm"></div>
+    <div class="card mt-3"><table class="table sui-table"><thead><tr><th>Месец</th><th class="mx-num">Амортизация</th><th class="mx-num">Натрупана</th><th class="mx-num">Балансова стойност</th><th>Операция</th></tr></thead><tbody id="assetPlan"></tbody></table></div></div>
+  <div class="modal-footer"><button class="btn btn-light">История</button><button class="btn btn-light">Отписване</button><span class="mx-sp"></span><button class="btn btn-light" data-bs-dismiss="modal">Отказ</button><button class="btn btn-primary" id="assetSave">Запази</button></div>
+</div></div></div>
+
+<!-- ЗАЩО? (side panel) -->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="whyPanel" aria-labelledby="whyTitle">
+  <div class="offcanvas-header"><h2 class="offcanvas-title h5" id="whyTitle"><i class="bi bi-stars"></i> Защо тази контировка?</h2><button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Затвори"></button></div>
+  <div class="offcanvas-body" id="whyBody"></div>
+</div>
+
+<script src="../../vendor/jquery/jquery.min.js"></script>
+<script src="../../vendor/bootstrap/bootstrap.bundle.min.js"></script>
+<script src="../../sirius-ui.js"></script>
+<script>
+(function ($) {
+  'use strict';
+  /* ---------- demo data (invented) ---------- */
+  var MENU = [
+    { g: 'Моят работен ден', icon: 'bi-sun', items: [['home', 'Начало', 'bi-house'], ['month', 'Приключване на месеца', 'bi-calendar-check']] },
+    { g: 'Документи и операции', icon: 'bi-file-earmark-text', items: [['docs', 'Документи', 'bi-files'], ['newop', 'Нова операция', 'bi-plus-square'], ['bank', 'Банкови извлечения', 'bi-bank']] },
+    { g: 'Счетоводство', icon: 'bi-journal-text', items: [['ledger', 'Контировки', 'bi-journal-text'], ['assets', 'Дълготрайни активи', 'bi-truck']] },
+    { g: 'ДДС', icon: 'bi-percent', items: [['vat', 'Дневници по ДДС', 'bi-percent']] },
+    { g: 'Справки', icon: 'bi-bar-chart', items: [['reports', 'Хронологичен опис', 'bi-list-ol']] },
+    { g: 'Настройки', icon: 'bi-gear', items: [['newfirm', 'Нова фирма', 'bi-building-add']] }
+  ];
+  var TITLES = { invoice: ['Документи и операции', 'Документи'] };
+  MENU.forEach(function (m) { m.items.forEach(function (i) { TITLES[i[0]] = [m.g, i[1]]; }); });
+
+  var ACC = { '304': ['Стоки', 18420.00, 'Дт'], '401': ['Доставчици', 7315.20, 'Кт'], '411': ['Клиенти', 12960.00, 'Дт'], '4531': ['ДДС на покупките', 1292.00, 'Дт'],
+    '4532': ['ДДС на продажбите', 3204.00, 'Кт'], '501': ['Каса в евро', 2418.60, 'Дт'], '503': ['Разплащателна сметка', 18076.85, 'Дт'], '602': ['Външни услуги', 4210.35, 'Дт'],
+    '629': ['Други разходи', 310.40, 'Дт'], '702': ['Приходи от стоки', 41800.00, 'Кт'], '421': ['Персонал', 8450.00, 'Кт'], '4539': ['ДДС за внасяне', 1912.00, 'Кт'] };
+  var PARTS = ['Каса офис', 'Клиент Алфа ЕООД', 'Клиент Бета ООД', 'Техномаркет ООД', 'Енерго Про АД', 'Централен › Бяла техника › Хладилник X200', 'Централен › Материали'];
+  var seq = { op: 42, mo: 1874 };   // next operation number in December, next мемориален ордер
+  function opNo(n) { return '12/' + String(n).padStart(5, '0'); }
+  function money(n) { return Number(n).toLocaleString('bg-BG', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function esc(s) { return SiriusUI.escapeHtml ? SiriusUI.escapeHtml(s) : $('<i>').text(s).html(); }
+  function accName(code) { return ACC[code] ? code + ' ' + ACC[code][0] : code; }
+
+  var DOCS = [
+    { id: 'd1', no: 'Ф-ра 0000004512', date: '03.12.2026', cp: 'Техномаркет ООД', st: 'open', warn: ['нов контрагент', 'дата в бъдещ период'],
+      lines: [['Хладилник X200', 2, 516.67, 20, '304', 'Централен › Бяла техника › Хладилник X200'], ['Доставка', 1, 0, 20, '602', '']] },
+    { id: 'd2', no: 'Ф-ра 0000004511', date: '03.12.2026', cp: 'Виваком АД', st: 'open', warn: [], lines: [['Мобилни услуги 11.2026', 1, 49.00, 20, '602', '']] },
+    { id: 'd3', no: 'Ф-ра 0000004498', date: '01.12.2026', cp: 'Енерго Про АД', st: 'posted', mo: 1873, op: 41, lines: [['Ел. енергия 11.2026', 1, 322.00, 20, '602', '']] },
+    { id: 'd4', no: 'Ф-ра 0000004497', date: '01.12.2026', cp: 'Софийска вода АД', st: 'posted', mo: 1872, op: 40, lines: [['Вода 11.2026', 1, 61.80, 20, '602', '']] },
+    { id: 'd5', no: 'КИ 0000000087', date: '28.11.2026', cp: 'Булстрой ЕООД', st: 'posted', mo: 1859, op: 388, opm: '11', lines: [['Върнати материали', 1, -175.00, 20, '304', 'Централен › Материали']] },
+    { id: 'd6', no: 'Ф-ра 0000004460', date: '27.11.2026', cp: 'Офис Консуматив ООД', st: 'withdrawn', lines: [['Канцеларски материали', 1, 108.25, 20, '602', '']] },
+    { id: 'd7', no: 'Ф-ра 0000004455', date: '26.11.2026', cp: 'Лукойл България ЕООД', st: 'void', lines: [['Гориво', 1, 175.38, 20, '602', '']] }
+  ];
+  var LEDGER = [
+    [1873, '12/00041', '01.12', 'Ф-ра 0000004498', '602', '', '401', 'Енерго Про АД', 322.00], [1873, '12/00041', '01.12', 'Ф-ра 0000004498', '4531', '', '401', 'Енерго Про АД', 64.40],
+    [1872, '12/00040', '01.12', 'Ф-ра 0000004497', '602', '', '401', 'Софийска вода АД', 61.80], [1872, '12/00040', '01.12', 'Ф-ра 0000004497', '4531', '', '401', 'Софийска вода АД', 12.36],
+    [1871, '11/00390', '30.11', 'Ф-ра 1000000233', '411', 'Клиент Алфа ЕООД', '702', '', 3000.00], [1871, '11/00390', '30.11', 'Ф-ра 1000000233', '411', 'Клиент Алфа ЕООД', '4532', '', 600.00]
+  ];
+  var BANK = [
+    ['02.12', 'ПРЕВОД ОТ КЛИЕНТ АЛФА ЕООД Ф 233', 3600.00, '503', '', '411', 'Клиент Алфа ЕООД', '12/00012'],
+    ['02.12', 'ЕНЕРГО ПРО АД Ф 4498', -386.40, '401', 'Енерго Про АД', '503', '', '12/00013'],
+    ['03.12', 'ТАКСА ПРЕВОД', -1.20, '629', '', '503', '', null], ['04.12', 'НАП ДДС 11.2026', -1912.00, '4539', '', '503', '', null],
+    ['05.12', 'ПРЕВОД ОТ КЛИЕНТ БЕТА ООД', 980.00, '503', '', '411', 'Клиент Бета ООД', null], ['05.12', 'POS ПЛАЩАНЕ OMV', -64.10, '', '', '503', '', null],
+    ['06.12', 'ЗАПЛАТИ 11.2026', -8450.00, '421', '', '503', '', null]
+  ];
+  var ASSETS = [
+    ['ДА-0012', 'Автомобил СВ1234', 'Транспортни средства', '15.03.2025', 24750.00, 8662.50, '20% линейна', '25%', '205 Транспортни средства'],
+    ['ДА-0015', 'Лаптоп Dell 5540', 'Компютри', '02.09.2025', 1980.00, 792.00, '50% линейна', '50%', '206 Компютри'],
+    ['ДА-0016', 'Стелажи склад', 'Стопански инвентар', '10.10.2025', 3400.00, 566.67, '15% линейна', '15%', '207 Стопански инвентар'],
+    ['ДА-0019', 'Климатик офис', 'Машини и оборудване', '05.05.2026', 1150.00, 100.63, '15% линейна', '30%', '204 Машини']
+  ];
+  var FEED = [['bi-robot', 'ai', 'Осчетоводени 212 документа тази нощ', '06:10'], ['bi-exclamation-triangle', 'warn', '2 документа чакат вас: нов контрагент', '08:02'], ['bi-bank', '', 'Извлечение 48 е прочетено: 7 реда, 2 вече осчетоводени', '08:15'], ['bi-check2-circle', 'ok', 'ДДС за ноември е подадено и платено', 'вчера']];
+  var DAYS = [['28.11', 148], ['01.12', 176], ['02.12', 131], ['03.12', 164], ['04.12', 190], ['05.12', 157], ['08.12', 212]];
+  var CHECK = '<svg class="sui-mu-check" viewBox="0 0 16 16" aria-hidden="true"><path pathLength="1" d="M3 8.5l3.2 3.2L13 4.8"/></svg>';
+  var flash = { doc: null, op: null, bank: null };
+  function motionOn() { return document.documentElement.getAttribute('data-sui-motion') !== 'off' && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  function spark(vals) {
+    var w = 96, h = 34, mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals), r = (mx - mn) || 1;
+    var pts = vals.map(function (v, i) { return [(i * (w - 4) / (vals.length - 1) + 2).toFixed(1), (h - 4 - (v - mn) / r * (h - 10)).toFixed(1)]; });
+    var d = 'M' + pts.map(function (p) { return p.join(' '); }).join(' L');
+    return '<svg class="sui-mu-spark" viewBox="0 0 ' + w + ' ' + h + '" aria-hidden="true"><path class="area" d="' + d + ' L' + (w - 2) + ' ' + h + ' L2 ' + h + ' Z"/><path class="line" pathLength="1" d="' + d + '"/></svg>';
+  }
+  function countUp(el, to, dec) {
+    function fmt(n) { return Number(n).toLocaleString('bg-BG', { minimumFractionDigits: dec, maximumFractionDigits: dec }); }
+    if (!motionOn()) { el.textContent = fmt(to); return; }
+    var t0 = null, dur = 900;
+    function step(t) { if (!t0) t0 = t; var p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3); el.textContent = fmt(to * e); if (p < 1) requestAnimationFrame(step); else el.textContent = fmt(to); }
+    requestAnimationFrame(step);
+  }
+  function renderKpis() {
+    var open = DOCS.filter(function (d) { return d.st === 'open'; }).length, bank = BANK.filter(function (r) { return !r[7]; }).length;
+    var K = [['bi-robot', 'ai', 'Осчетоводени тази нощ', 212, 0, 'автоматично, без намеса', [148, 176, 131, 164, 190, 157, 212], '<span class="mx-delta up"><i class="bi bi-arrow-up-right"></i>+35% спрямо петък</span>'],
+      ['bi-person-check', open ? 'warn' : 'ok', 'Чакат вас', open, 0, 'документи за преглед', null, ''],
+      ['bi-bank', '', 'Банка за осчетоводяване', bank, 0, 'реда от извлечение 48', null, ''],
+      ['bi-percent', '', 'ДДС за внасяне', 1912, 2, 'срок 14.01.2027', [2210, 1640, 2480, 1890, 2050, 1912], '<span class="mx-delta flat">тенденция за 6 месеца</span>']];
+    $('#kpis').html(K.map(function (k, i) {
+      return '<div class="card sui-mu-hover sui-mu-rise" style="--i:' + i + '"><div class="mx-kpi-head"><span class="sui-mu-icon' + (k[1] ? ' sui-mu-icon-' + k[1] : '') + '"><i class="bi ' + k[0] + '"></i></span><small>' + k[2] + '</small></div>' +
+        '<div class="mx-kpi-row"><div><b data-count="' + k[3] + '" data-dec="' + k[4] + '">0</b><span class="mx-note d-block">' + k[5] + ' ' + k[7] + '</span></div>' + (k[6] ? spark(k[6]) : '') + '</div></div>';
+    }).join(''));
+    $('#kpis [data-count]').each(function () { countUp(this, +$(this).data('count'), +$(this).data('dec')); });
+  }
+  function renderChart() {
+    var W = Math.max(360, Math.round($('#chart').width()) || 640), H = 190, L = 34, B = 24, T = 16, max = 250, bw = 44, gap = (W - L - 10 - bw * DAYS.length) / (DAYS.length - 1);
+    function y(v) { return T + (H - T - B) * (1 - v / max); }
+    var g = [0, 100, 200].map(function (v) { return '<line class="grid" x1="' + L + '" x2="' + W + '" y1="' + y(v) + '" y2="' + y(v) + '"/><text x="' + (L - 6) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + v + '</text>'; }).join('');
+    var bars = DAYS.map(function (d, i) {
+      var x = L + 6 + i * (bw + gap), top = y(d[1]), h = H - B - top, last = i === DAYS.length - 1;
+      return '<g class="col" tabindex="0" data-tip="' + d[0] + ' · ' + d[1] + ' документа" data-x="' + ((x + bw / 2) / W * 100) + '" data-y="' + (top / H * 100) + '">' +
+        '<path class="bar" style="--i:' + i + '" d="M' + x + ' ' + (top + h) + ' V' + (top + 4) + ' a4 4 0 0 1 4 -4 H' + (x + bw - 4) + ' a4 4 0 0 1 4 4 V' + (top + h) + ' Z"/>' +
+        (last ? '<text class="val" x="' + (x + bw / 2) + '" y="' + (top - 5) + '" text-anchor="middle">' + d[1] + '</text>' : '') +
+        '<text x="' + (x + bw / 2) + '" y="' + (H - 7) + '" text-anchor="middle">' + d[0] + '</text><rect class="hit" x="' + (x - gap / 2) + '" y="' + T + '" width="' + (bw + gap) + '" height="' + (H - T) + '"/></g>';
+    }).join('');
+    $('#chart').html('<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Автоматично осчетоводени документи по дни">' + g + bars + '</svg><div class="mx-tip" id="tip"></div>');
+    $('#chartTable').html('<thead><tr><th>Ден</th><th class="mx-num">Документи</th></tr></thead><tbody>' + DAYS.map(function (d) { return '<tr><td>' + d[0] + '</td><td class="mx-num">' + d[1] + '</td></tr>'; }).join('') + '</tbody>');
+  }
+  function decorate() {   // icons on every status badge; the "posted" badge draws its check
+    $('.badge.mx-st-ok:not(.mx-deco)').addClass('mx-deco').prepend(CHECK);
+    $('.badge.mx-st-warn:not(.mx-deco):not([data-badge])').addClass('mx-deco').prepend('<i class="bi bi-exclamation-triangle-fill"></i>');
+    $('.badge.mx-st-x:not(.mx-deco)').addClass('mx-deco').prepend('<i class="bi bi-x-octagon-fill"></i>');
+    $('.badge.mx-st-n:not(.mx-deco)').addClass('mx-deco').prepend('<i class="bi bi-dot"></i>');
+  }
+  function enter(id) {   // staggered entrance for the cards of the view that just opened
+    var i = 0;
+    $('.mx-view[data-view="' + id + '"]').find('.card, .mx-drop, .mx-paper').not('#kpis .card').each(function () {
+      var el = this; el.classList.remove('sui-mu-rise'); el.style.setProperty('--i', Math.min(i++, 8)); void el.offsetWidth; el.classList.add('sui-mu-rise');
+    });
+  }
+
+  /* ---------- helpers ---------- */
+  function toast(title, msg, variant) {
+    try { SiriusUI.Toast.show({ title: title, message: msg, variant: variant || 'success', icon: 'bi-check-circle-fill', position: 'top-center', duration: 6000 }); }
+    catch (e) { window.console && console.warn('toast', e); }
+  }
+  function stBadge(d) {
+    if (d.st === 'posted') return '<span class="badge mx-st-ok">Осчетоводен</span>';
+    if (d.st === 'withdrawn') return '<span class="badge mx-st-n">Оттеглен</span>';
+    if (d.st === 'void') return '<span class="badge mx-st-x">Анулиран</span>';
+    return d.warn && d.warn.length ? '<span class="badge mx-st-warn">' + d.warn.length + ' предупреждения</span>' : '<span class="badge mx-st-n">За преглед</span>';
+  }
+  function docTotal(d) { return d.lines.reduce(function (s, l) { return s + l[1] * l[2] * (1 + l[3] / 100); }, 0); }
+  function docOp(d) { return d.st === 'posted' ? 'МО ' + d.mo + ' · № ' + (d.opm || '12') + '/' + String(d.op).padStart(5, '0') : '—'; }
+
+  /* ---------- navigation ---------- */
+  var current = 'home';
+  function go(id, arg) {
+    if (id === 'newop') { openOp(); return; }
+    var swap = function () { $('.mx-view').removeClass('on').filter('[data-view="' + id + '"]').addClass('on'); window.scrollTo(0, 0); if (id === 'home') renderChart(); };
+    if (id !== current && document.startViewTransition && motionOn()) document.startViewTransition(swap); else swap();
+    current = id; enter(id); if (id === 'home') renderKpis();
+    if (id === 'month') { renderMonth(); setTimeout(function () { $('#monthRows .value').each(function () { this.style.setProperty('--v', $(this).data('v')); }); }, 60); }
+    var t = TITLES[id] || ['', id];
+    $('#crumb').html('<span>' + esc(t[0]) + ' ›</span> ' + esc(t[1]) + (id === 'invoice' && arg ? ' › ' + esc(arg.no) : ''));
+    $('#navItems .sui-sidebar-item').removeClass('sui-active').filter('[data-go="' + (id === 'invoice' ? 'docs' : id) + '"]').addClass('sui-active');
+    $('#nav').removeClass('open');
+    if (history.replaceState) history.replaceState(null, '', '#' + id);
+  }
+  function buildNav() {
+    var h = '', tiles = '';
+    MENU.forEach(function (m) {
+      h += '<div class="sui-sidebar-heading">' + esc(m.g) + '</div>';
+      tiles += '<div class="card sui-mu-hover"><div class="card-body"><h2 class="h6 fw-bold d-flex align-items-center gap-2"><span class="sui-mu-icon"><i class="bi ' + m.icon + '"></i></span>' + esc(m.g) + '</h2>';
+      m.items.forEach(function (i) {
+        h += '<div class="sui-sidebar-item" role="button" tabindex="0" data-go="' + i[0] + '"><i class="bi ' + i[2] + '"></i><span>' + esc(i[1]) + '</span></div>';
+        if (i[0] !== 'home') tiles += '<div class="mx-tile-link" role="button" tabindex="0" data-go="' + i[0] + '"><i class="bi ' + i[2] + '"></i>' + esc(i[1]) + '<span class="badge mx-st-warn" data-badge="' + i[0] + '"></span></div>';
+      });
+      tiles += '</div></div>';
+    });
+    $('#navItems').html(h); $('#tiles').html(tiles);
+    $('#feed').html(FEED.map(function (f, i) { return '<li class="sui-mu-rise" style="--i:' + (i + 3) + '"><span class="sui-mu-icon' + (f[1] ? ' sui-mu-icon-' + f[1] : '') + '" style="width:1.7rem;height:1.7rem;font-size:.85rem"><i class="bi ' + f[0] + '"></i></span><span>' + esc(f[2]) + '</span><time>' + f[3] + '</time></li>'; }).join(''));
+  }
+  function counters() {
+    var c = { all: DOCS.length, open: 0, posted: 0, withdrawn: 0, void: 0 };
+    DOCS.forEach(function (d) { c[d.st]++; });
+    $('[data-c]').each(function () { $(this).text(c[$(this).data('c')]); });
+    var b = BANK.filter(function (r) { return !r[7] && r[3]; }).length;
+    $('[data-badge="docs"]').text(c.open ? c.open + ' за преглед' : ''); $('[data-badge="bank"]').text(b ? b + ' готови' : '');
+    $('#bankAll').html('<i class="bi bi-check2-all"></i> Осчетоводи всички готови (' + b + ')').prop('disabled', !b);
+  }
+
+  /* ---------- documents ---------- */
+  var docFilter = 'all';
+  function renderDocs() {
+    $('#docRows').html(DOCS.filter(function (d) { return docFilter === 'all' || d.st === docFilter; }).map(function (d) {
+      var act = d.st === 'open' ? '<button class="btn btn-sm btn-primary" data-doc="open" data-id="' + d.id + '">Осчетоводи</button> <button class="btn btn-sm btn-light" data-doc="withdraw" data-id="' + d.id + '">Оттегли</button>'
+        : d.st === 'posted' ? '<button class="btn btn-sm btn-light" data-doc="open" data-id="' + d.id + '">Коригирай</button> <button class="btn btn-sm btn-light" data-doc="void" data-id="' + d.id + '">Анулирай</button>'
+        : '<button class="btn btn-sm btn-light" data-doc="restore" data-id="' + d.id + '">Върни за преглед</button>';
+      return '<tr' + (flash.doc === d.id ? ' class="sui-mu-flash"' : '') + '><td><i class="bi bi-file-earmark-text me-1 text-muted"></i>' + esc(d.no) + '</td><td>' + d.date + '</td><td>' + esc(d.cp) + '</td><td class="mx-num">' + money(docTotal(d)) + '</td><td>' + stBadge(d) + '</td><td>' + docOp(d) + '</td><td class="text-nowrap">' + act + '</td></tr>';
+    }).join('') || '<tr><td colspan="7" class="text-center mx-note p-4">Няма документи в този изглед.</td></tr>');
+    counters();
+  }
+
+  /* ---------- invoice posting ---------- */
+  var inv = null, editing = false;
+  function openInvoice(d) { inv = d; editing = d.st === 'open'; renderInvoice(); go('invoice', d); }
+  function entryRows(d) {
+    var rows = [], vat = 0;
+    d.lines.forEach(function (l) { var net = l[1] * l[2]; vat += net * l[3] / 100; if (net) rows.push([l[4], l[5], '401', d.cp, net]); });
+    if (vat) rows.push(['4531', '', '401', d.cp, vat]);
+    return rows;
+  }
+  function renderInvoice() {
+    var d = inv, total = docTotal(d), net = d.lines.reduce(function (s, l) { return s + l[1] * l[2]; }, 0), ro = editing ? '' : ' disabled';
+    $('#invTitle').text(d.no + ' · покупка');
+    $('#invPaper').html('<b style="font-size:1rem">' + esc(d.no.replace('Ф-ра', 'ФАКТУРА №').replace('КИ', 'КРЕДИТНО ИЗВЕСТИЕ №')) + '</b><br>Дата: ' + d.date + '<hr><b>Доставчик:</b> <mark>' + esc(d.cp) + '</mark><br>ЕИК 000000000<br><b>Получател:</b> Пакет ЕООД<hr>' +
+      d.lines.map(function (l) { return '<mark>' + esc(l[0]) + '</mark> · ' + l[1] + ' × ' + money(l[2]); }).join('<br>') +
+      '<hr><div class="text-end">Данъчна основа: ' + money(net) + '<br>ДДС: ' + money(total - net) + '<br><b>Общо: ' + money(total) + ' EUR</b></div>');
+    $('#invHead').html([['Контрагент', d.cp, 4], ['Номер', d.no.replace(/^\S+\s/, ''), 2], ['Дата', d.date, 2], ['Счетоводен месец', '12.2026', 2], ['Вид', 'Покупка', 2]].map(function (f) {
+      return '<div class="col-md-' + f[2] + '"><label class="mx-lb">' + f[0] + '</label><input class="form-control form-control-sm" value="' + esc(f[1]) + '"' + ro + '></div>'; }).join(''));
+    $('#invLines').html(d.lines.map(function (l, i) {
+      function inp(k, cls, extra) { return '<input class="form-control mx-rowin ' + (cls || '') + '" data-i="' + i + '" data-k="' + k + '" value="' + esc(l[k]) + '"' + ro + (extra || '') + '>'; }
+      return '<tr><td>' + inp(0) + '</td><td>' + inp(1, 'mx-num') + '</td><td>' + inp(2, 'mx-num') + '</td><td>' + inp(3, 'mx-num') + '</td><td class="mx-num">' + money(l[1] * l[2]) + '</td><td>' + inp(4, '', ' list="accList"') + '</td><td>' + inp(5, '', ' list="partList"') + '</td><td>' +
+        (editing ? '<button class="btn btn-sm btn-link text-danger p-0" data-del="' + i + '" aria-label="Премахни реда"><i class="bi bi-x-lg"></i></button>' : '') + '</td></tr>';
+    }).join(''));
+    $('#invAddWrap').toggle(editing);
+    var er = entryRows(d), sum = er.reduce(function (s, r) { return s + r[4]; }, 0);
+    $('#invEntry').html(er.map(function (r) { return '<tr><td class="sui-mu-debit">' + esc(accName(r[0])) + '</td><td class="sui-mu-debit">' + esc(r[1] || '—') + '</td><td class="sui-mu-credit">' + esc(accName(r[2])) + '</td><td class="sui-mu-credit">' + esc(r[3]) + '</td><td class="mx-num">' + money(r[4]) + '</td></tr>'; }).join(''));
+    $('#invOp').text(d.st === 'posted' ? 'МО ' + d.mo + ' · операция № ' + (d.opm || '12') + '/' + String(d.op).padStart(5, '0') : 'операция № ' + opNo(seq.op) + ' (следващ номер)');
+    $('#invBal').html('Салдо 401 / ' + esc(d.cp) + ': <b>' + money(ACC['401'][1]) + ' Кт</b> · Дебит = Кредит = <b>' + money(sum) + '</b>');
+    $('#invNew').html(editing ? ['Партида', 'Контрагент', 'Склад', 'Група', 'Стока'].map(function (n) { return '<button class="btn btn-sm btn-light" data-new="' + n + '">+ ' + n + '</button>'; }).join('') : '');
+    var warn = d.warn && d.warn.length ? '<span class="badge mx-st-warn">' + d.warn.length + ' предупреждения: ' + esc(d.warn.join(' · ')) + '</span><span class="mx-note">не спират осчетоводяването</span>' : '';
+    $('#invFoot').html(d.st === 'posted' && !editing
+      ? '<span class="badge mx-st-ok sui-mu-pop" style="font-size:.85rem;padding:.45rem .7rem">Осчетоводен · месец 12.2026</span><span class="mx-sp"></span><button class="btn btn-light" data-doc="void" data-id="' + d.id + '">Анулирай</button><button class="btn btn-primary" id="invEdit">Коригирай</button>'
+      : warn + '<span class="mx-sp"></span><button class="btn btn-light" data-doc="withdraw" data-id="' + d.id + '">Оттегли</button><button class="btn btn-primary" id="invPost">Осчетоводи <kbd class="ms-1">Ctrl Enter</kbd></button>');
+  }
+  function postInvoice() {
+    var d = inv, er = entryRows(d), sum = er.reduce(function (s, r) { return s + r[4]; }, 0);
+    if (!er.length) { toast('Не може да се осчетоводи', 'Документът няма редове със стойност.', 'danger'); return; }
+    var corrected = d.st === 'posted';
+    if (!corrected) { d.mo = seq.mo++; d.op = seq.op++; d.opm = '12'; }   // a correction keeps the мемориален ордер and gets no new number in this demo
+    LEDGER = LEDGER.filter(function (r) { return r[3] !== d.no; });
+    er.slice().reverse().forEach(function (r) { LEDGER.unshift([d.mo, d.opm + '/' + String(d.op).padStart(5, '0'), d.date.slice(0, 5), d.no, r[0], r[1], r[2], r[3], r[4]]); });
+    d.st = 'posted'; d.warn = []; editing = false; flash.doc = d.id; flash.op = d.opm + '/' + String(d.op).padStart(5, '0');
+    renderInvoice(); renderDocs(); renderLedger(); renderReport();
+    toast(corrected ? 'Корекцията е осчетоводена' : 'Успешно осчетоводяване', 'Месец 12.2026 · Документ № ' + d.no.replace(/^\S+\s/, '') + ' · Операция № ' + d.opm + '/' + String(d.op).padStart(5, '0') + ' · Мемориален ордер ' + d.mo + ' · ' + money(sum));
+  }
+
+  /* ---------- ledger, bank, vat, reports, assets, month, new firm ---------- */
+  function renderLedger() {
+    var q = ($('#ledgerQ').val() || '').toLowerCase();
+    $('#ledgerRows').html(LEDGER.filter(function (r) { return !q || r.join(' ').toLowerCase().indexOf(q) >= 0 || accName(r[4]).toLowerCase().indexOf(q) >= 0 || accName(r[6]).toLowerCase().indexOf(q) >= 0; }).map(function (r) {
+      return '<tr' + (flash.op === r[1] ? ' class="sui-mu-flash"' : '') + '><td>' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td><td>' + esc(r[3]) + '</td><td class="sui-mu-debit">' + esc(accName(r[4])) + '</td><td class="sui-mu-debit">' + esc(r[5] || '—') + '</td><td class="sui-mu-credit">' + esc(accName(r[6])) + '</td><td class="sui-mu-credit">' + esc(r[7] || '—') + '</td><td class="mx-num">' + money(r[8]) + '</td></tr>';
+    }).join(''));
+  }
+  function renderBank() {
+    $('#bankRows').html(BANK.map(function (r, i) {
+      var op = r[7] ? '<span class="badge mx-st-ok">№ ' + r[7] + '</span>' : r[3] ? '<button class="btn btn-sm btn-primary" data-bank="' + i + '">Осчетоводи</button>' : '<span class="badge mx-st-warn">липсва сметка</span>';
+      var deb = r[3] ? esc(accName(r[3])) : '<input class="form-control mx-rowin" list="accList" placeholder="избери сметка" data-bankacc="' + i + '" aria-label="Дебит сметка">';
+      return '<tr' + (flash.bank && flash.bank.indexOf(r[7]) >= 0 ? ' class="sui-mu-flash"' : '') + '><td>' + r[0] + '</td><td>' + esc(r[1]) + '</td><td class="mx-num">' + (r[2] > 0 ? '+' : '') + money(r[2]) + '</td><td class="sui-mu-debit">' + deb + '</td><td class="sui-mu-debit">' + esc(r[4] || '—') + '</td><td class="sui-mu-credit">' + esc(accName(r[5])) + '</td><td class="sui-mu-credit">' + esc(r[6] || '—') + '</td><td>' + op + '</td></tr>';
+    }).join(''));
+    counters();
+  }
+  function postBank(i) {
+    var r = BANK[i]; if (r[7] || !r[3]) return null;
+    var mo = seq.mo++, n = opNo(seq.op++); r[7] = n; (flash.bank = flash.bank || []).push(n); flash.op = n;
+    LEDGER.unshift([mo, n, r[0], 'Банка 48', r[3], r[4], r[5], r[6], Math.abs(r[2])]);
+    return n;
+  }
+  function renderVat() {
+    var n = 0;
+    $('#vatRows').html(DOCS.filter(function (d) { return d.st === 'posted'; }).map(function (d) {
+      var net = d.lines.reduce(function (s, l) { return s + l[1] * l[2]; }, 0);
+      return '<tr><td>' + (++n) + '</td><td>' + d.date + '</td><td>' + esc(d.no.replace(/^\S+\s/, '')) + '</td><td>' + esc(d.cp) + '</td><td>BG00000000' + n + '</td><td class="mx-num">' + money(net) + '</td><td class="mx-num">' + money(docTotal(d) - net) + '</td><td>Пълен данъчен кредит</td></tr>';
+    }).join(''));
+  }
+  var REPORTS = ['Хронологичен опис', 'Мемориален ордер', 'Документи към дата', 'Оборотна ведомост', 'Главна книга'], rep = 0;
+  function renderReport() {
+    $('#repList').html(REPORTS.map(function (r, i) { return '<button class="list-group-item list-group-item-action' + (i === rep ? ' active' : '') + '" data-rep="' + i + '">' + r + '</button>'; }).join(''));
+    if (rep === 1) {
+      var g = {}; LEDGER.forEach(function (r) { (g[r[0]] = g[r[0]] || { doc: r[3], date: r[2], sum: 0, n: 0 }); g[r[0]].sum += r[8]; g[r[0]].n++; });
+      $('#repHead').html('<tr><th>Мем. ордер</th><th>Дата</th><th>Документ</th><th class="mx-num">Записи</th><th class="mx-num">Сума</th></tr>');
+      $('#repRows').html(Object.keys(g).sort(function (a, b) { return b - a; }).map(function (k) { return '<tr><td>' + k + '</td><td>' + g[k].date + '</td><td>' + esc(g[k].doc) + '</td><td class="mx-num">' + g[k].n + '</td><td class="mx-num">' + money(g[k].sum) + '</td></tr>'; }).join(''));
+      $('#repNote').text('Номерът на мемориалния ордер продължава и не се променя.');
+    } else if (rep === 2) {
+      $('#repHead').html('<tr><th>Документ</th><th>Дата</th><th>Контрагент</th><th class="mx-num">Общо</th><th>Състояние</th></tr>');
+      $('#repRows').html(DOCS.map(function (d) { return '<tr><td>' + esc(d.no) + '</td><td>' + d.date + '</td><td>' + esc(d.cp) + '</td><td class="mx-num">' + money(docTotal(d)) + '</td><td>' + stBadge(d) + '</td></tr>'; }).join(''));
+      $('#repNote').text('Включва оттеглените и анулираните документи.');
+    } else if (rep === 0) {
+      $('#repHead').html('<tr><th>№ оп. (за месеца)</th><th>Мем. ордер</th><th>Дата</th><th>Документ</th><th class="sui-mu-debit">Дебит</th><th class="sui-mu-credit">Кредит</th><th class="mx-num">Сума</th></tr>');
+      $('#repRows').html(LEDGER.map(function (r) { return '<tr><td>' + r[1] + '</td><td>' + r[0] + '</td><td>' + r[2] + '</td><td>' + esc(r[3]) + '</td><td class="sui-mu-debit">' + r[4] + '</td><td class="sui-mu-credit">' + r[6] + '</td><td class="mx-num">' + money(r[8]) + '</td></tr>'; }).join(''));
+      $('#repNote').text('Номерът на операцията започва от 1 всеки месец (1–99999).');
+    } else {
+      $('#repHead').html('<tr><th>Сметка</th><th>Име</th><th class="mx-num">Салдо</th><th>Вид</th></tr>');
+      $('#repRows').html(Object.keys(ACC).map(function (k) { return '<tr><td>' + k + '</td><td>' + esc(ACC[k][0]) + '</td><td class="mx-num">' + money(ACC[k][1]) + '</td><td>' + ACC[k][2] + '</td></tr>'; }).join(''));
+      $('#repNote').text('Примерни салда.');
+    }
+  }
+  function renderAssets() {
+    $('#assetRows').html(ASSETS.map(function (a, i) { return '<tr role="button" tabindex="0" data-asset="' + i + '"><td>' + a[0] + '</td><td>' + esc(a[1]) + '</td><td>' + esc(a[2]) + '</td><td>' + a[3] + '</td><td class="mx-num">' + money(a[4]) + '</td><td class="mx-num">' + money(a[5]) + '</td><td class="mx-num">' + money(a[4] - a[5]) + '</td></tr>'; }).join(''));
+  }
+  var assetIdx = 0;
+  function openAsset(i) {
+    assetIdx = i; var a = ASSETS[i], m = a[4] * parseFloat(a[6]) / 100 / 12;
+    $('#assetTitle').text('Картон на актив ' + a[0] + ' · ' + a[1]);
+    $('#assetForm').html([['Наименование', a[1], 'name'], ['Група', a[2]], ['Дата на въвеждане', a[3]], ['Отчетна стойност', money(a[4])], ['Счетоводна норма', a[6]], ['Данъчна норма', a[7]], ['Сметка', a[8]], ['Сметка амортизация', '241 Амортизация на ДМА'], ['Обект', 'Офис София']].map(function (f) {
+      return '<div class="col-md-4"><label class="mx-lb">' + f[0] + '</label><input class="form-control form-control-sm"' + (f[2] ? ' id="assetName"' : '') + ' value="' + esc(f[1]) + '"></div>'; }).join(''));
+    $('#assetPlan').html([['10.2026', 2, '№ 10/00402'], ['11.2026', 1, '№ 11/00389'], ['12.2026', 0, 'предстои']].map(function (p) {
+      var acc = a[5] - m * p[1]; return '<tr><td>' + p[0] + '</td><td class="mx-num">' + money(m) + '</td><td class="mx-num">' + money(acc) + '</td><td class="mx-num">' + money(a[4] - acc) + '</td><td>' + p[2] + '</td></tr>'; }).join(''));
+    bootstrap.Modal.getOrCreateInstance('#assetModal').show();
+  }
+  function renderMonth() {
+    function s(k) { return '<span class="mx-step ' + k + '"><i class="bi ' + (k === 'y' ? 'bi-check-lg' : k === 'w' ? 'bi-exclamation-lg' : 'bi-dash') + '"></i></span>'; }
+    $('#monthRows').html([['Пакет ЕООД', '14 за преглед', 'wywxx'], ['Тестова фирма ЕООД', '0', 'yyyyx'], ['Алфа Трейд ООД', '3 за преглед', 'wwxxx'], ['Бета Строй ЕООД', '0', 'yyyyy'], ['Гама Консулт ЕООД', '27 за преглед', 'wxxxx']].map(function (f) {
+      var done = f[2] === 'yyyyy', ready = f[2] === 'yyyyx';
+      var pct = f[2].split('y').length - 1; pct = pct * 20;
+      return '<tr><td><span class="mx-ringcell"><svg class="sui-mu-ring" viewBox="0 0 36 36" role="img" aria-label="' + pct + '%"><circle class="track" cx="18" cy="18" r="15"/><circle class="value' + (done ? ' done' : '') + '" pathLength="100" cx="18" cy="18" r="15" data-v="' + pct + '"/></svg><span>' + f[0] + '<span class="mx-note d-block">' + pct + '% готово</span></span></span></td><td>' + f[1] + '</td>' + f[2].split('').map(function (k) { return '<td>' + s(k) + '</td>'; }).join('') + '<td>' + (done ? '<span class="badge mx-st-ok">Приключен</span>' : '<button class="btn btn-sm ' + (ready ? 'btn-primary' : 'btn-light') + '" data-act="' + (ready ? 'close' : 'openfirm') + '">' + (ready ? 'Приключи месеца' : 'Отвори') + '</button>') + '</td></tr>';
+    }).join(''));
+  }
+  function renderFirm() {
+    $('#firmDrops').html([['Сметкоплан', 'Excel, CSV или JSON · или копирай от друга фирма', 'smetkoplan-2026.xlsx · 312 сметки прочетени', 'ok'], ['Складове', 'по желание · Excel или CSV', 'skladove.xlsx · 3 склада', 'ok'],
+      ['Групи стоки', 'по желание · Excel или CSV', '', ''], ['Стоки', 'по желание · с колони склад и група', 'stoki.csv · 1 480 реда, 6 без група', 'warn'], ['Контрагенти', 'по желание · Excel или CSV', '', ''], ['Начални салда', 'по желание · Excel', '', '']].map(function (d) {
+      return '<div class="col-md-6 col-xl-4"><div class="mx-drop"><b>' + d[0] + '</b><div class="mx-note">' + d[1] + '</div><div class="mt-2 d-flex flex-wrap gap-2 align-items-center">' +
+        (d[2] ? '<span class="badge mx-st-' + d[3] + '">' + d[2] + '</span><button class="btn btn-sm btn-light">' + (d[3] === 'warn' ? 'Поправи' : 'Преглед') + '</button>' : '<button class="btn btn-sm btn-light" data-act="upload">Избери файл</button><button class="btn btn-sm btn-light">Пропусни</button>') + '</div></div></div>'; }).join(''));
+  }
+
+  /* ---------- new operation popup ---------- */
+  function codeOf(v) { return String(v || '').trim().split(/\s+/)[0]; }
+  function showSal(inp, out) { var a = ACC[codeOf($(inp).val())]; $(out).html(a ? 'Салдо: <b>' + money(a[1]) + ' ' + a[2] + '</b>' : '<span class="text-danger">Няма такава сметка. Търсете по номер или име.</span>'); }
+  function openOp() { $('#opNo').text('месец 12.2026 · № ' + opNo(seq.op)); showSal('#opD', '#opDSal'); showSal('#opK', '#opKSal'); bootstrap.Modal.getOrCreateInstance('#opModal').show(); }
+  function postOp() {
+    var d = codeOf($('#opD').val()), k = codeOf($('#opK').val()), sum = parseFloat(String($('#opSum').val()).replace(/\s/g, '').replace(',', '.'));
+    if (!ACC[d] || !ACC[k]) { toast('Не може да се осчетоводи', 'Изберете съществуваща сметка за дебита и за кредита.', 'danger'); return; }
+    if (!(sum > 0)) { toast('Не може да се осчетоводи', 'Въведете сума, по-голяма от нула.', 'danger'); return; }
+    var mo = seq.mo++, n = opNo(seq.op++);
+    flash.op = n; LEDGER.unshift([mo, n, $('#opDate').val().split('-').reverse().slice(0, 2).join('.'), $('#opDoc').val(), d, $('#opDP').val(), k, $('#opKP').val(), sum]);
+    bootstrap.Modal.getOrCreateInstance('#opModal').hide(); renderLedger(); renderReport();
+    toast('Успешно осчетоводяване', 'Месец 12.2026 · Документ № ' + $('#opDoc').val() + ' · Операция № ' + n + ' · Мемориален ордер ' + mo);
+  }
+
+  /* ---------- wiring ---------- */
+  $(function () {
+    $('#accList').html(Object.keys(ACC).map(function (k) { return '<option value="' + k + ' ' + ACC[k][0] + '">'; }).join(''));
+    $('#partList').html(PARTS.map(function (p) { return '<option value="' + esc(p) + '">'; }).join(''));
+    buildNav(); renderDocs(); renderLedger(); renderBank(); renderVat(); renderReport(); renderAssets(); renderMonth(); renderFirm();
+
+    $(document).on('click', '[data-go]', function () { go($(this).data('go')); });
+    $(document).on('keydown', '[role="button"][tabindex]', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $(this).trigger('click'); } });
+    $('#navBtn').on('click', function () { $('#nav').toggleClass('open'); });
+    $(document).on('click', function (e) { if (!$(e.target).closest('#nav, #navBtn').length) $('#nav').removeClass('open'); });
+    new MutationObserver(function () { decorate(); }).observe(document.querySelector('main'), { childList: true, subtree: true }); decorate();
+    $(document).on('mouseenter focusin', '.mx-chart g.col', function () { var t = $('#tip'); t.text($(this).data('tip')).css({ left: $(this).data('x') + '%', top: $(this).data('y') + '%' }).addClass('on'); })
+      .on('mouseleave focusout', '.mx-chart g.col', function () { $('#tip').removeClass('on'); });
+    $('#whyPanel').on('hidden.bs.offcanvas', function () { $('#invPaper').removeClass('why'); });
+    var rz; $(window).on('resize', function () { clearTimeout(rz); rz = setTimeout(function () { if (current === 'home') renderChart(); }, 150); });
+    $('#motionBtn').on('click', function () { var r = document.documentElement, off = r.getAttribute('data-sui-motion') !== 'off'; r.setAttribute('data-sui-motion', off ? 'off' : 'on'); $(this).toggleClass('active', !off).attr('aria-pressed', String(!off)); toast('Анимации', off ? 'Изключени. Всичко работи по същия начин, без движение.' : 'Включени.', 'info'); });
+    $('#lookBtn').on('click', function () { var r = document.documentElement; if (r.getAttribute('data-sui-look')) r.removeAttribute('data-sui-look'); else r.setAttribute('data-sui-look', 'aurora'); });
+    $('#modeBtn').on('click', function () { var r = document.documentElement, dark = r.getAttribute('data-sui-mode') !== 'dark'; r.setAttribute('data-sui-mode', dark ? 'dark' : 'light'); r.setAttribute('data-bs-theme', dark ? 'dark' : 'light'); });
+    $('[data-density]').on('click', function () { document.documentElement.setAttribute('data-sui-density', $(this).data('density')); $('[data-density]').removeClass('active'); $(this).addClass('active'); });
+
+    $('#docFilter').on('click', '.nav-link', function () { docFilter = $(this).data('f'); $('#docFilter .nav-link').removeClass('active'); $(this).addClass('active'); renderDocs(); });
+    $(document).on('click', '.mx-view .nav-pills:not(#docFilter) .nav-link', function () { $(this).closest('.nav').find('.nav-link').removeClass('active'); $(this).addClass('active'); });
+    $(document).on('click', '[data-doc]', function () {
+      var d = DOCS.filter(function (x) { return x.id === $(this).data('id'); }, this)[0], a = $(this).data('doc');
+      if (a === 'open') { openInvoice(d); return; }
+      if (a === 'void') { LEDGER = LEDGER.filter(function (r) { return r[3] !== d.no; }); d.st = 'void'; toast('Документът е анулиран', d.no + ' · записите му са сторнирани.', 'warning'); }
+      if (a === 'withdraw') { d.st = 'withdrawn'; toast('Документът е оттеглен', d.no, 'info'); }
+      if (a === 'restore') { d.st = 'open'; d.warn = []; }
+      renderDocs(); renderLedger(); renderVat(); renderReport(); if (current === 'invoice') go('docs');
+    });
+    $('#invLines').on('change', 'input', function () { var i = $(this).data('i'), k = $(this).data('k'), v = $(this).val(); inv.lines[i][k] = k >= 1 && k <= 3 ? (parseFloat(String(v).replace(',', '.')) || 0) : (k === 4 ? codeOf(v) : v); renderInvoice(); });
+    $('#invLines').on('click', '[data-del]', function () { inv.lines.splice($(this).data('del'), 1); renderInvoice(); });
+    $('#invAdd').on('click', function () { inv.lines.push(['Нов ред', 1, 0, 20, '602', '']); renderInvoice(); $('#invLines tr:last input:first').trigger('focus').trigger('select'); });
+    $(document).on('click', '#invPost', postInvoice);
+    $(document).on('click', '#invEdit', function () { editing = true; renderInvoice(); });
+    $('#whyBtn').on('click', function () {
+      var d = inv, l = d.lines[0] || ['', 0, 0, 0, '', ''];
+      $('#whyBody').html('<p>Системата предложи тази контировка по три причини:</p><ol><li><b>Контрагент:</b> ' + esc(d.cp) + ' е записан като доставчик, затова кредитът е по ' + esc(accName('401')) + '.</li><li><b>Ред „' + esc(l[0]) + '“:</b> разпознат е от оригиналния документ (маркиран в жълто вляво) и е отнесен към ' + esc(accName(l[4])) + '.</li><li><b>ДДС:</b> ставката от документа дава право на данъчен кредит, затова дебитът е по ' + esc(accName('4531')) + '.</li></ol><p class="mx-note">Това е примерно обяснение в демото. Всяка сметка и партида може да се промени на реда.</p>');
+      $('#invPaper').addClass('why'); bootstrap.Offcanvas.getOrCreateInstance('#whyPanel').show();
+    });
+    $(document).on('click', '[data-new]', function () { toast('Нов запис', 'Тук се отваря изскачащ прозорец „' + $(this).data('new') + '“.', 'info'); });
+    $(document).on('click', '[data-act]', function () {
+      var a = $(this).data('act');
+      if (a === 'newop') openOp(); else if (a === 'close') { toast('Месецът е приключен', 'Тестова фирма ЕООД · ноември 2026'); } else if (a === 'openfirm') go('docs');
+      else toast('Демо', { upload: 'Тук се избират файлове за качване.', excel: 'Тук справката се сваля в Excel.', print: 'Тук справката се печата.', nap: 'Тук се създават файловете за НАП.', firmnext: 'Следва стъпка 3: модули.' }[a] || '', 'info');
+    });
+    $('#opD').on('input change', function () { showSal('#opD', '#opDSal'); }); $('#opK').on('input change', function () { showSal('#opK', '#opKSal'); });
+    $('#opPost').on('click', postOp); $('#opModal').on('keydown', function (e) { if (e.key === 'Enter' && !$(e.target).is('button')) { e.preventDefault(); postOp(); } });
+    $('#bankRows').on('click', '[data-bank]', function () { flash.bank = []; var n = postBank($(this).data('bank')); renderBank(); renderLedger(); renderReport(); if (n) toast('Успешно осчетоводяване', 'Месец 12.2026 · Банка 48 · Операция № ' + n); });
+    $('#bankRows').on('change', '[data-bankacc]', function () { var c = codeOf($(this).val()); if (ACC[c]) { BANK[$(this).data('bankacc')][3] = c; renderBank(); } });
+    $('#bankAll').on('click', function () { flash.bank = []; var c = 0; BANK.forEach(function (r, i) { if (postBank(i)) c++; }); renderBank(); renderLedger(); renderReport(); toast('Успешно осчетоводяване', c + ' банкови реда са осчетоводени.'); });
+    $('#ledgerQ').on('input', renderLedger);
+    $('#repList').on('click', '[data-rep]', function () { rep = $(this).data('rep'); renderReport(); });
+    $('#assetRows').on('click', 'tr', function () { openAsset($(this).data('asset')); });
+    $('#assetSave').on('click', function () { ASSETS[assetIdx][1] = $('#assetName').val(); renderAssets(); bootstrap.Modal.getOrCreateInstance('#assetModal').hide(); toast('Картонът е записан', ASSETS[assetIdx][0] + ' · ' + ASSETS[assetIdx][1]); });
+    $(document).on('keydown', function (e) { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && current === 'invoice' && $('#invPost').length) { e.preventDefault(); postInvoice(); } });
+
+    /* Command palette (Ctrl+K): every menu plus a few actions. */
+    var cmds = [];
+    MENU.forEach(function (m) { m.items.forEach(function (i) { cmds.push({ id: i[0], title: i[1], description: m.g, icon: 'bi ' + i[2], group: 'Менюта', action: function () { go(i[0]); } }); }); });
+    DOCS.forEach(function (d) { cmds.push({ id: d.id, title: d.no + ' · ' + d.cp, description: 'Отвори документа', icon: 'bi bi-file-earmark-text', group: 'Документи', action: function () { openInvoice(d); } }); });
+    Object.keys(ACC).forEach(function (k) { cmds.push({ id: 'acc' + k, title: 'Салдо ' + k + ' ' + ACC[k][0], description: money(ACC[k][1]) + ' ' + ACC[k][2], icon: 'bi bi-calculator', group: 'Салда', action: function () { toast('Салдо ' + k + ' ' + ACC[k][0], money(ACC[k][1]) + ' ' + ACC[k][2], 'info'); } }); });
+    cmds.push({ id: 'dark', title: 'Тъмен / светъл режим', icon: 'bi bi-moon-stars', group: 'Изглед', action: function () { $('#modeBtn').trigger('click'); } });
+    var palette = null;
+    try { palette = new SiriusUI.Command({ commands: cmds, placeholder: 'Меню, документ, „салдо 401“…', maxResults: 12 }); } catch (e) { window.console && console.warn('command palette', e); }
+    $('#cmdBtn').on('click', function () { if (palette) palette.open(); });
+
+    var start = (location.hash || '#home').slice(1);
+    go($('.mx-view[data-view="' + start + '"]').length && start !== 'invoice' ? start : 'home');
+    if (location.search.indexOf('dark') >= 0) $('#modeBtn').trigger('click');
+    if (location.search.indexOf('nomotion') >= 0) document.documentElement.setAttribute('data-sui-motion', 'off');
+    window.MirageUltraDemo = { go: go, openInvoice: function (i) { openInvoice(DOCS[i || 0]); }, openOp: openOp, post: postInvoice };
+  });
+})(jQuery);
+</script>
+</body>
+</html>

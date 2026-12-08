@@ -1,0 +1,341 @@
+/**
+ * SiriusUI — Design Tokens
+ * CSS custom properties for theming, spacing, typography, colors
+ */
+
+/* Web fonts (subset WOFF2 + unicode-range). @import must precede other rules. */
+@import url("fonts.css");
+
+:root {
+    /* =========================================================================
+       Color System
+       ========================================================================= */
+
+    /* Primary */
+    --sui-primary: #3b82f6;
+    --sui-primary-hover: #2563eb;
+    --sui-primary-active: #1d4ed8;
+    --sui-primary-light: #dbeafe;
+    --sui-primary-dark: #1e40af;
+    --sui-primary-rgb: 59, 130, 246;
+
+    /* Secondary */
+    --sui-secondary: #64748b;
+    --sui-secondary-hover: #475569;
+    --sui-secondary-active: #334155;
+    --sui-secondary-light: #e2e8f0;
+    --sui-secondary-dark: #1e293b;
+
+    /* Success */
+    --sui-success: #22c55e;
+    --sui-success-hover: #16a34a;
+    --sui-success-light: #dcfce7;
+    --sui-success-dark: #166534;
+
+    /* Danger */
+    --sui-danger: #ef4444;
+    --sui-danger-hover: #dc2626;
+    --sui-danger-light: #fee2e2;
+    --sui-danger-dark: #991b1b;
+
+    /* Warning */
+    --sui-warning: #f59e0b;
+    --sui-warning-hover: #d97706;
+    --sui-warning-light: #fef3c7;
+    --sui-warning-dark: #92400e;
+
+    /* Info */
+    --sui-info: #06b6d4;
+    --sui-info-hover: #0891b2;
+    --sui-info-light: #cffafe;
+    --sui-info-dark: #155e75;
+
+    /* Neutral / Gray scale */
+    --sui-gray-50: #f8fafc;
+    --sui-gray-100: #f1f5f9;
+    --sui-gray-200: #e2e8f0;
+    --sui-gray-300: #cbd5e1;
+    --sui-gray-400: #94a3b8;
+    --sui-gray-500: #64748b;
+    --sui-gray-600: #475569;
+    --sui-gray-700: #334155;
+    --sui-gray-800: #1e293b;
+    --sui-gray-900: #0f172a;
+    --sui-gray-950: #020617;
+
+    /* =========================================================================
+       Semantic Colors (Light Mode)
+       ========================================================================= */
+
+    --sui-bg: #ffffff;
+    --sui-bg-subtle: #f8fafc;
+    --sui-bg-muted: #f1f5f9;
+    --sui-bg-emphasis: #e2e8f0;
+
+    --sui-fg: #0f172a;
+    --sui-fg-muted: #64748b;
+    --sui-fg-subtle: #94a3b8;
+    --sui-fg-on-primary: #ffffff;
+    --sui-fg-on-danger: #ffffff;
+
+    --sui-border: #e2e8f0;
+    --sui-border-hover: #cbd5e1;
+    --sui-border-focus: var(--sui-primary);
+
+    --sui-ring: rgba(59, 130, 246, 0.5);
+    --sui-ring-offset: 2px;
+
+    --sui-overlay: rgba(0, 0, 0, 0.5);
+
+    /* =========================================================================
+       Typography
+       ========================================================================= */
+
+    --sui-font-sans: 'SUINoto', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Helvetica Neue',
+                     /* CJK fallbacks — the browser picks these for Han/Kana/Hangul so zh/ja/ko render + line-break correctly */
+                     'Noto Sans CJK SC', 'Noto Sans CJK JP', 'Noto Sans CJK KR', 'Noto Sans SC', 'Noto Sans JP', 'Noto Sans KR',
+                     'PingFang SC', 'Hiragino Sans', 'Microsoft YaHei', 'Yu Gothic', 'Meiryo', 'Malgun Gothic', 'Apple SD Gothic Neo',
+                     /* Arabic / Hebrew fallbacks */
+                     'Noto Sans Arabic', 'Noto Sans Hebrew', 'Segoe UI', Tahoma, Arial, sans-serif;
+    --sui-font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', Consolas, 'Courier New', monospace;
+    --sui-font-serif: 'Georgia', 'Cambria', 'Times New Roman', Times, serif;
+    /* Script-specific stacks (assign per lang where a control needs a pure CJK/RTL face) */
+    --sui-font-cjk: 'SUINoto', 'Noto Sans CJK SC', 'Noto Sans CJK JP', 'Noto Sans CJK KR', 'PingFang SC', 'Hiragino Sans', 'Microsoft YaHei', 'Yu Gothic', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+    --sui-font-arabic: 'SUINoto', 'Noto Sans Arabic', 'Segoe UI', Tahoma, 'Geeza Pro', 'Simplified Arabic', sans-serif;
+    --sui-font-hebrew: 'SUINoto', 'Noto Sans Hebrew', 'Segoe UI', Arial, 'Arial Hebrew', sans-serif;
+
+    --sui-text-xs: 0.75rem;      /* 12px */
+    --sui-text-sm: 0.875rem;     /* 14px */
+    --sui-text-base: 1rem;       /* 16px */
+    --sui-text-lg: 1.125rem;     /* 18px */
+    --sui-text-xl: 1.25rem;      /* 20px */
+    --sui-text-2xl: 1.5rem;      /* 24px */
+    --sui-text-3xl: 1.875rem;    /* 30px */
+    --sui-text-4xl: 2.25rem;     /* 36px */
+    --sui-text-5xl: 3rem;        /* 48px */
+
+    --sui-leading-none: 1;
+    --sui-leading-tight: 1.25;
+    --sui-leading-snug: 1.375;
+    --sui-leading-normal: 1.5;
+    --sui-leading-relaxed: 1.625;
+    --sui-leading-loose: 2;
+
+    --sui-font-light: 300;
+    --sui-font-normal: 400;
+    --sui-font-medium: 500;
+    --sui-font-semibold: 600;
+    --sui-font-bold: 700;
+
+    --sui-tracking-tight: -0.025em;
+    --sui-tracking-normal: 0;
+    --sui-tracking-wide: 0.025em;
+
+    /* =========================================================================
+       Spacing
+       ========================================================================= */
+
+    --sui-space-0: 0;
+    --sui-space-1: 0.25rem;   /* 4px */
+    --sui-space-2: 0.5rem;    /* 8px */
+    --sui-space-3: 0.75rem;   /* 12px */
+    --sui-space-4: 1rem;      /* 16px */
+    --sui-space-5: 1.25rem;   /* 20px */
+    --sui-space-6: 1.5rem;    /* 24px */
+    --sui-space-8: 2rem;      /* 32px */
+    --sui-space-10: 2.5rem;   /* 40px */
+    --sui-space-12: 3rem;     /* 48px */
+    --sui-space-16: 4rem;     /* 64px */
+    --sui-space-20: 5rem;     /* 80px */
+    --sui-space-24: 6rem;     /* 96px */
+
+    /* =========================================================================
+       Border Radius
+       ========================================================================= */
+
+    --sui-radius-none: 0;
+    --sui-radius-sm: 0.25rem;    /* 4px */
+    --sui-radius-md: 0.375rem;   /* 6px */
+    --sui-radius-lg: 0.5rem;     /* 8px */
+    --sui-radius-xl: 0.75rem;    /* 12px */
+    --sui-radius-2xl: 1rem;      /* 16px */
+    --sui-radius-full: 9999px;
+
+    /* =========================================================================
+       Shadows
+       ========================================================================= */
+
+    --sui-shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    --sui-shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
+    --sui-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+    --sui-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+    --sui-shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+    --sui-shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    --sui-shadow-inner: inset 0 2px 4px 0 rgba(0, 0, 0, 0.05);
+
+    /* =========================================================================
+       Transitions
+       ========================================================================= */
+
+    --sui-duration-fast: 150ms;
+    --sui-duration-normal: 250ms;
+    --sui-duration-slow: 350ms;
+    --sui-duration-slower: 500ms;
+
+    --sui-ease-default: cubic-bezier(0.4, 0, 0.2, 1);
+    --sui-ease-in: cubic-bezier(0.4, 0, 1, 1);
+    --sui-ease-out: cubic-bezier(0, 0, 0.2, 1);
+    --sui-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+    --sui-ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+    /* =========================================================================
+       Z-Index Scale
+       ========================================================================= */
+
+    --sui-z-dropdown: 1000;
+    --sui-z-sticky: 1020;
+    --sui-z-fixed: 1030;
+    --sui-z-offcanvas-backdrop: 1040;
+    --sui-z-offcanvas: 1045;
+    --sui-z-modal-backdrop: 1050;
+    --sui-z-modal: 1055;
+    --sui-z-popover: 1070;
+    --sui-z-tooltip: 1080;
+    --sui-z-toast: 1090;
+    --sui-z-command: 1100;
+
+    /* =========================================================================
+       Layout
+       ========================================================================= */
+
+    --sui-container-sm: 640px;
+    --sui-container-md: 768px;
+    --sui-container-lg: 1024px;
+    --sui-container-xl: 1280px;
+    --sui-container-2xl: 1536px;
+
+    --sui-sidebar-width: 280px;
+    --sui-sidebar-collapsed: 64px;
+    --sui-header-height: 64px;
+
+    /* =========================================================================
+       Component-specific tokens
+       ========================================================================= */
+
+    /* Buttons */
+    --sui-btn-padding-x: var(--sui-space-4);
+    --sui-btn-padding-y: var(--sui-space-2);
+    --sui-btn-font-size: var(--sui-text-sm);
+    --sui-btn-font-weight: var(--sui-font-medium);
+    --sui-btn-radius: var(--sui-radius-md);
+    --sui-btn-transition: all var(--sui-duration-fast) var(--sui-ease-default);
+
+    /* Inputs */
+    --sui-input-padding-x: var(--sui-space-3);
+    --sui-input-padding-y: var(--sui-space-2);
+    --sui-input-font-size: var(--sui-text-sm);
+    --sui-input-radius: var(--sui-radius-md);
+    --sui-input-border: var(--sui-border);
+    --sui-input-bg: var(--sui-bg);
+    --sui-input-focus-ring: var(--sui-ring);
+
+    /* Cards */
+    --sui-card-padding: var(--sui-space-6);
+    --sui-card-radius: var(--sui-radius-lg);
+    --sui-card-shadow: var(--sui-shadow-sm);
+    --sui-card-border: var(--sui-border);
+    --sui-card-bg: var(--sui-bg);
+
+    /* Modals */
+    --sui-modal-radius: var(--sui-radius-xl);
+    --sui-modal-shadow: var(--sui-shadow-xl);
+    --sui-modal-padding: var(--sui-space-6);
+
+    /* Tables */
+    --sui-table-border: var(--sui-border);
+    --sui-table-stripe-bg: var(--sui-bg-subtle);
+    --sui-table-hover-bg: var(--sui-bg-muted);
+    --sui-table-header-bg: var(--sui-bg-muted);
+    --sui-table-header-weight: var(--sui-font-semibold);
+
+    /* Toasts */
+    --sui-toast-radius: var(--sui-radius-lg);
+    --sui-toast-shadow: var(--sui-shadow-lg);
+    --sui-toast-padding: var(--sui-space-4);
+
+    /* Sidebar */
+    --sui-sidebar-bg: var(--sui-bg);
+    --sui-sidebar-border: var(--sui-border);
+
+    /* Scrollbar */
+    --sui-scrollbar-width: 8px;
+    --sui-scrollbar-track: var(--sui-bg-muted);
+    --sui-scrollbar-thumb: var(--sui-gray-400);
+    --sui-scrollbar-thumb-hover: var(--sui-gray-500);
+
+    /* ---------------------------------------------------------------------
+       Псевдоними / Aliases
+
+       Тези имена се ПОЛЗВАТ от base.css и components.css, но досега не бяха
+       дефинирани никъде — тоест всяка такава декларация мълчаливо падаше на
+       резервната си стойност, а `--sui-radius` и `--sui-tile-gap`, които нямат
+       резервна стойност, правеха правилото НЕВАЛИДНО и браузърът го изхвърляше
+       (`.sui-card { border-radius: var(--sui-radius) }` не правеше нищо).
+
+       Дефинирани са като `var(...)` към каноничните токени, за да проследяват
+       темата и тъмния режим автоматично.
+       --------------------------------------------------------------------- */
+    --sui-surface: var(--sui-bg);
+    --sui-surface-alt: var(--sui-bg-subtle);
+    --sui-surface-hover: var(--sui-bg-muted);
+    --sui-surface-dark: var(--sui-bg-emphasis);
+    --sui-text: var(--sui-fg);
+    --sui-text-muted: var(--sui-fg-muted);
+    --sui-radius: var(--sui-radius-md);
+    --sui-primary-subtle: var(--sui-primary-light);
+    --sui-success-bg: var(--sui-success-light);
+    --sui-danger-bg: var(--sui-danger-light);
+    --sui-warning-bg: var(--sui-warning-light);
+    --sui-info-bg: var(--sui-info-light);
+    --sui-transition-speed: var(--sui-duration-normal);
+    --sui-tile-gap: var(--sui-space-4);
+    --sui-sidebar-collapsed-width: var(--sui-sidebar-collapsed);
+}
+
+/* =========================================================================
+   Dark Mode
+   ========================================================================= */
+
+[data-sui-mode="dark"] {
+    --sui-bg: #0f172a;
+    --sui-bg-subtle: #1e293b;
+    --sui-bg-muted: #334155;
+    --sui-bg-emphasis: #475569;
+
+    --sui-fg: #f8fafc;
+    --sui-fg-muted: #94a3b8;
+    --sui-fg-subtle: #64748b;
+
+    --sui-border: #334155;
+    --sui-border-hover: #475569;
+
+    --sui-shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.2);
+    --sui-shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.3), 0 1px 2px -1px rgba(0, 0, 0, 0.3);
+    --sui-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -2px rgba(0, 0, 0, 0.3);
+    --sui-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.3), 0 4px 6px -4px rgba(0, 0, 0, 0.3);
+    --sui-shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
+    --sui-shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+
+    --sui-overlay: rgba(0, 0, 0, 0.7);
+
+    --sui-scrollbar-track: #1e293b;
+    --sui-scrollbar-thumb: #475569;
+    --sui-scrollbar-thumb-hover: #64748b;
+
+    --sui-card-bg: #1e293b;
+    --sui-input-bg: #1e293b;
+    --sui-sidebar-bg: #0f172a;
+    --sui-table-stripe-bg: #1e293b;
+    --sui-table-hover-bg: #334155;
+    --sui-table-header-bg: #1e293b;
+}

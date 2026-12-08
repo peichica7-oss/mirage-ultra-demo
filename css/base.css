@@ -1,0 +1,373 @@
+/**
+ * SiriusUI — Base Styles
+ * Reset overrides, utility classes, and base typography
+ */
+
+/* =========================================================================
+   Base Styles
+   ========================================================================= */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    font-family: var(--sui-font-sans);
+    font-size: 16px;
+    line-height: var(--sui-leading-normal);
+    -webkit-text-size-adjust: 100%;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+    background-color: var(--sui-bg);
+    color: var(--sui-fg);
+    transition: background-color var(--sui-duration-normal) var(--sui-ease-default),
+                color var(--sui-duration-normal) var(--sui-ease-default);
+}
+
+/* =========================================================================
+   Scrollbar Styling
+   ========================================================================= */
+
+::-webkit-scrollbar {
+    width: var(--sui-scrollbar-width);
+    height: var(--sui-scrollbar-width);
+}
+
+::-webkit-scrollbar-track {
+    background: var(--sui-scrollbar-track);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--sui-scrollbar-thumb);
+    border-radius: var(--sui-radius-full);
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--sui-scrollbar-thumb-hover);
+}
+
+/* =========================================================================
+   Focus Styles
+   ========================================================================= */
+
+:focus-visible {
+    outline: 2px solid var(--sui-border-focus);
+    outline-offset: var(--sui-ring-offset);
+}
+
+.sui-focus-ring:focus-visible {
+    box-shadow: 0 0 0 var(--sui-ring-offset) var(--sui-bg), 0 0 0 calc(var(--sui-ring-offset) + 2px) var(--sui-ring);
+}
+
+/* =========================================================================
+   Screen Reader Only
+   ========================================================================= */
+
+.sui-sr-only,
+.sr-only {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+}
+
+.sui-not-sr-only {
+    position: static !important;
+    width: auto !important;
+    height: auto !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+    clip: auto !important;
+    white-space: normal !important;
+}
+
+/* =========================================================================
+   Typography Utilities
+   ========================================================================= */
+
+.sui-text-xs { font-size: var(--sui-text-xs); }
+.sui-text-sm { font-size: var(--sui-text-sm); }
+.sui-text-base { font-size: var(--sui-text-base); }
+.sui-text-lg { font-size: var(--sui-text-lg); }
+.sui-text-xl { font-size: var(--sui-text-xl); }
+.sui-text-2xl { font-size: var(--sui-text-2xl); }
+.sui-text-3xl { font-size: var(--sui-text-3xl); }
+.sui-text-4xl { font-size: var(--sui-text-4xl); }
+.sui-text-5xl { font-size: var(--sui-text-5xl); }
+
+.sui-font-light { font-weight: var(--sui-font-light); }
+.sui-font-normal { font-weight: var(--sui-font-normal); }
+.sui-font-medium { font-weight: var(--sui-font-medium); }
+.sui-font-semibold { font-weight: var(--sui-font-semibold); }
+.sui-font-bold { font-weight: var(--sui-font-bold); }
+
+.sui-text-muted { color: var(--sui-fg-muted); }
+.sui-text-subtle { color: var(--sui-fg-subtle); }
+.sui-text-primary { color: var(--sui-primary); }
+.sui-text-success { color: var(--sui-success); }
+.sui-text-danger { color: var(--sui-danger); }
+.sui-text-warning { color: var(--sui-warning); }
+.sui-text-info { color: var(--sui-info); }
+
+.sui-font-mono { font-family: var(--sui-font-mono); }
+.sui-font-serif { font-family: var(--sui-font-serif); }
+
+/* =========================================================================
+   Spacing Utilities
+   ========================================================================= */
+
+.sui-p-0 { padding: var(--sui-space-0); }
+.sui-p-1 { padding: var(--sui-space-1); }
+.sui-p-2 { padding: var(--sui-space-2); }
+.sui-p-3 { padding: var(--sui-space-3); }
+.sui-p-4 { padding: var(--sui-space-4); }
+.sui-p-5 { padding: var(--sui-space-5); }
+.sui-p-6 { padding: var(--sui-space-6); }
+.sui-p-8 { padding: var(--sui-space-8); }
+
+.sui-m-0 { margin: var(--sui-space-0); }
+.sui-m-1 { margin: var(--sui-space-1); }
+.sui-m-2 { margin: var(--sui-space-2); }
+.sui-m-3 { margin: var(--sui-space-3); }
+.sui-m-4 { margin: var(--sui-space-4); }
+
+.sui-mt-0 { margin-top: var(--sui-space-0); }
+.sui-mt-2 { margin-top: var(--sui-space-2); }
+.sui-mt-4 { margin-top: var(--sui-space-4); }
+.sui-mt-6 { margin-top: var(--sui-space-6); }
+
+.sui-mb-0 { margin-bottom: var(--sui-space-0); }
+.sui-mb-2 { margin-bottom: var(--sui-space-2); }
+.sui-mb-4 { margin-bottom: var(--sui-space-4); }
+.sui-mb-6 { margin-bottom: var(--sui-space-6); }
+
+.sui-gap-1 { gap: var(--sui-space-1); }
+.sui-gap-2 { gap: var(--sui-space-2); }
+.sui-gap-3 { gap: var(--sui-space-3); }
+.sui-gap-4 { gap: var(--sui-space-4); }
+.sui-gap-6 { gap: var(--sui-space-6); }
+
+/* =========================================================================
+   Layout Utilities
+   ========================================================================= */
+
+.sui-flex { display: flex; }
+.sui-inline-flex { display: inline-flex; }
+.sui-grid { display: grid; }
+.sui-block { display: block; }
+.sui-inline-block { display: inline-block; }
+.sui-hidden { display: none; }
+
+.sui-flex-col { flex-direction: column; }
+.sui-flex-row { flex-direction: row; }
+.sui-flex-wrap { flex-wrap: wrap; }
+.sui-flex-1 { flex: 1; }
+.sui-flex-auto { flex: auto; }
+.sui-flex-none { flex: none; }
+.sui-shrink-0 { flex-shrink: 0; }
+
+.sui-items-center { align-items: center; }
+.sui-items-start { align-items: flex-start; }
+.sui-items-end { align-items: flex-end; }
+.sui-items-stretch { align-items: stretch; }
+
+.sui-justify-center { justify-content: center; }
+.sui-justify-start { justify-content: flex-start; }
+.sui-justify-end { justify-content: flex-end; }
+.sui-justify-between { justify-content: space-between; }
+.sui-justify-around { justify-content: space-around; }
+
+.sui-text-center { text-align: center; }
+.sui-text-left { text-align: start; }
+.sui-text-right { text-align: end; }
+
+/* =========================================================================
+   Sizing Utilities
+   ========================================================================= */
+
+.sui-w-full { width: 100%; }
+.sui-h-full { height: 100%; }
+.sui-min-h-screen { min-height: 100vh; }
+.sui-max-w-sm { max-width: var(--sui-container-sm); }
+.sui-max-w-md { max-width: var(--sui-container-md); }
+.sui-max-w-lg { max-width: var(--sui-container-lg); }
+.sui-max-w-xl { max-width: var(--sui-container-xl); }
+
+/* =========================================================================
+   Border Utilities
+   ========================================================================= */
+
+.sui-border { border: 1px solid var(--sui-border); }
+.sui-border-t { border-top: 1px solid var(--sui-border); }
+.sui-border-b { border-bottom: 1px solid var(--sui-border); }
+.sui-border-l { border-inline-start: 1px solid var(--sui-border); }
+.sui-border-r { border-inline-end: 1px solid var(--sui-border); }
+.sui-border-0 { border: 0; }
+
+.sui-rounded-none { border-radius: var(--sui-radius-none); }
+.sui-rounded-sm { border-radius: var(--sui-radius-sm); }
+.sui-rounded { border-radius: var(--sui-radius-md); }
+.sui-rounded-lg { border-radius: var(--sui-radius-lg); }
+.sui-rounded-xl { border-radius: var(--sui-radius-xl); }
+.sui-rounded-full { border-radius: var(--sui-radius-full); }
+
+/* =========================================================================
+   Shadow Utilities
+   ========================================================================= */
+
+.sui-shadow-xs { box-shadow: var(--sui-shadow-xs); }
+.sui-shadow-sm { box-shadow: var(--sui-shadow-sm); }
+.sui-shadow { box-shadow: var(--sui-shadow-md); }
+.sui-shadow-lg { box-shadow: var(--sui-shadow-lg); }
+.sui-shadow-xl { box-shadow: var(--sui-shadow-xl); }
+.sui-shadow-none { box-shadow: none; }
+
+/* =========================================================================
+   Overflow Utilities
+   ========================================================================= */
+
+.sui-overflow-hidden { overflow: hidden; }
+.sui-overflow-auto { overflow: auto; }
+.sui-overflow-x-auto { overflow-x: auto; }
+.sui-overflow-y-auto { overflow-y: auto; }
+.sui-truncate {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* =========================================================================
+   Position Utilities
+   ========================================================================= */
+
+.sui-relative { position: relative; }
+.sui-absolute { position: absolute; }
+.sui-fixed { position: fixed; }
+.sui-sticky { position: sticky; top: 0; }
+
+/* =========================================================================
+   Transition Utilities
+   ========================================================================= */
+
+.sui-transition {
+    transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter;
+    transition-duration: var(--sui-duration-normal);
+    transition-timing-function: var(--sui-ease-default);
+}
+
+.sui-transition-fast { transition-duration: var(--sui-duration-fast); }
+.sui-transition-slow { transition-duration: var(--sui-duration-slow); }
+
+/* =========================================================================
+   Opacity Utilities
+   ========================================================================= */
+
+.sui-opacity-0 { opacity: 0; }
+.sui-opacity-50 { opacity: 0.5; }
+.sui-opacity-75 { opacity: 0.75; }
+.sui-opacity-100 { opacity: 1; }
+
+/* =========================================================================
+   Cursor Utilities
+   ========================================================================= */
+
+.sui-cursor-pointer { cursor: pointer; }
+.sui-cursor-default { cursor: default; }
+.sui-cursor-not-allowed { cursor: not-allowed; }
+.sui-cursor-grab { cursor: grab; }
+.sui-cursor-grabbing { cursor: grabbing; }
+.sui-select-none { user-select: none; }
+.sui-select-all { user-select: all; }
+
+/* =========================================================================
+   Animation
+   ========================================================================= */
+
+@keyframes sui-spin {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes sui-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+@keyframes sui-bounce {
+    0%, 100% { transform: translateY(-25%); animation-timing-function: cubic-bezier(0.8, 0, 1, 1); }
+    50% { transform: translateY(0); animation-timing-function: cubic-bezier(0, 0, 0.2, 1); }
+}
+
+@keyframes sui-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes sui-slide-in-up {
+    from { transform: translateY(10px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes sui-slide-in-down {
+    from { transform: translateY(-10px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes sui-scale-in {
+    from { transform: scale(0.95); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+.sui-animate-spin { animation: sui-spin 1s linear infinite; }
+.sui-animate-pulse { animation: sui-pulse 2s ease-in-out infinite; }
+.sui-animate-bounce { animation: sui-bounce 1s infinite; }
+.sui-animate-fade-in { animation: sui-fade-in var(--sui-duration-normal) var(--sui-ease-out); }
+.sui-animate-slide-up { animation: sui-slide-in-up var(--sui-duration-normal) var(--sui-ease-out); }
+.sui-animate-slide-down { animation: sui-slide-in-down var(--sui-duration-normal) var(--sui-ease-out); }
+.sui-animate-scale-in { animation: sui-scale-in var(--sui-duration-normal) var(--sui-ease-out); }
+
+/* =========================================================================
+   Container
+   ========================================================================= */
+
+.sui-container {
+    width: 100%;
+    margin-inline-start: auto;
+    margin-inline-end: auto;
+    padding-inline-start: var(--sui-space-4);
+    padding-inline-end: var(--sui-space-4);
+}
+
+@media (min-width: 640px)  { .sui-container { max-width: var(--sui-container-sm); } }
+@media (min-width: 768px)  { .sui-container { max-width: var(--sui-container-md); } }
+@media (min-width: 1024px) { .sui-container { max-width: var(--sui-container-lg); } }
+@media (min-width: 1280px) { .sui-container { max-width: var(--sui-container-xl); } }
+@media (min-width: 1536px) { .sui-container { max-width: var(--sui-container-2xl); } }
+
+/* =========================================================================
+   Divider
+   ========================================================================= */
+
+.sui-divider {
+    border: none;
+    border-top: 1px solid var(--sui-border);
+    margin: var(--sui-space-4) 0;
+}
+
+/* =========================================================================
+   Aspect Ratio
+   ========================================================================= */
+
+.sui-aspect-square { aspect-ratio: 1/1; }
+.sui-aspect-video { aspect-ratio: 16/9; }
+.sui-aspect-photo { aspect-ratio: 4/3; }
